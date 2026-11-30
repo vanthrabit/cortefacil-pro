@@ -4,7 +4,7 @@
 
 Projetado para simplificar o cálculo de móveis, bancadas e projetos em madeira sem erros de corte, gerando planos de corte prontos para lojas de bricolage/marcenaria e ficheiros `.DXF` para máquinas CNC.
 
-🔗 **Aceder ao Aplicativo Online:** [https://github.io](https://github.io)
+🔗 **Aceder ao Aplicativo Online:** https://vanthrabit.github.io/cortefacil-pro/
 
 ---
 
