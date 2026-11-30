@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CorteFácil PRO · Marcenaria Paramétrica, 3D & CNC</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="CorteFácil PRO">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#09090B">
+<meta name="description" content="CorteFácil PRO — Marcenaria Paramétrica, 3D & CNC. Plano de corte, ferragens, manual PDF e DXF para CNC.">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root { --or: #F97316; }
+  html, body { background: #09090B; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  #splash { position: fixed; inset: 0; z-index: 100; background: #09090B; display: flex; align-items: center; justify-content: center; transition: opacity .5s ease; cursor: pointer; }
+  #splash img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  #splash.hide { opacity: 0; pointer-events: none; }
+  .card { background: #111114; border: 1px solid #27272A; border-radius: 16px; }
+  .inp { background: #18181B; border: 1px solid #3F3F46; border-radius: 10px; color: #F4F4F5; padding: .6rem .75rem; width: 100%; font-size: 16px; outline: none; }
+  .inp:focus { border-color: var(--or); box-shadow: 0 0 0 2px rgba(249,115,22,.25); }
+  select.inp optgroup { background: #18181B; color: #F97316; font-weight: 700; }
+  select.inp option { color: #F4F4F5; }
+  .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: #A1A1AA; margin-bottom: .3rem; display: block; }
+  .btn { border-radius: 12px; padding: .75rem 1rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; transition: transform .08s, background .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn-or { background: var(--or); color: #09090B; }
+  .btn-or:hover { background: #FB923C; }
+  .btn-dk { background: #18181B; color: #F4F4F5; border: 1px solid #3F3F46; }
+  .btn-dk:hover { border-color: var(--or); }
+  #viewer { background: #fff; border-radius: 14px; overflow: hidden; position: relative; height: 420px; touch-action: none; }
+  @media (min-width: 1024px) { #viewer { height: 560px; } }
+  #viewer canvas { display: block; width: 100% !important; height: 100% !important; }
+  table.cut { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  table.cut th { text-align: left; color: #A1A1AA; font-weight: 600; font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; padding: .5rem .4rem; border-bottom: 1px solid #3F3F46; }
+  table.cut td { padding: .5rem .4rem; border-bottom: 1px solid #222226; color: #E4E4E7; }
+  table.cut td.num, table.cut th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { font-size: .7rem; padding: .1rem .45rem; border-radius: 999px; background: #27272A; color: #FDBA74; white-space: nowrap; }
+  .chk { width: 1.2rem; height: 1.2rem; accent-color: var(--or); }
+  .stepdot { width: 2rem; height: 2rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; background: #18181B; border: 1px solid #3F3F46; color: #A1A1AA; }
+  .stepdot.on { background: var(--or); border-color: var(--or); color: #09090B; }
+  .stepdot.done { border-color: var(--or); color: #FDBA74; }
+  #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(150%); background: #18181B; color: #F4F4F5; border: 1px solid var(--or); padding: .7rem 1rem; border-radius: 12px; z-index: 90; transition: transform .3s; font-size: .9rem; max-width: 92vw; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body class="text-zinc-100 min-h-screen">
+
+<div id="splash" aria-label="CorteFácil PRO"><img src="capa.png" alt="CorteFácil PRO — Marcenaria 3D & CNC"></div>
+
+<header class="sticky top-0 z-40 backdrop-blur bg-[#09090B]/85 border-b border-zinc-800">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
+    <img src="icon.png" alt="" class="w-10 h-10 rounded-lg">
+    <div class="leading-tight">
+      <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">CORTEFÁCIL <span class="text-orange-500">PRO</span></h1>
+      <p class="text-xs text-zinc-400">Marcenaria Paramétrica, 3D &amp; CNC</p>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-5 grid gap-5 lg:grid-cols-[380px_1fr]">
+  <!-- COLUNA ESQUERDA -->
+  <section class="space-y-5">
+    <div class="card p-4 space-y-3">
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">1 · Projeto</h2>
+      <div>
+        <label class="lbl" for="busca">Pesquisar no catálogo</label>
+        <input id="busca" class="inp" type="search" placeholder="Ex.: gaveta, arcade, mesa…" autocomplete="off">
+      </div>
+      <div>
+        <label class="lbl" for="projeto">Catálogo (18 projetos)</label>
+        <select id="projeto" class="inp"></select>
+      </div>
+      <p id="desc" class="text-sm text-zinc-400 leading-relaxed"></p>
+    </div>
+
+    <div class="card p-4 space-y-3">
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">2 · Medidas &amp; Material</h2>
+      <div id="campos" class="grid grid-cols-2 gap-3"></div>
+      <p id="avisos" class="text-xs text-amber-400"></p>
+    </div>
+
+    <div class="card p-4 space-y-3">
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">Exportar</h2>
+      <button id="btnPdf" class="btn btn-or w-full">📄 Baixar Manual PDF</button>
+      <button id="btnDxf" class="btn btn-dk w-full">⚙️ Exportar DXF (CNC)</button>
+      <p class="text-xs text-zinc-500">DXF R12 (AC1009) em milímetros · camadas CORTE (contornos) e FUROS (círculos) · chapa 2750 × 1850 mm · 15 mm entre peças.</p>
+    </div>
+  </section>
+
+  <!-- COLUNA DIREITA -->
+  <section class="space-y-5 min-w-0">
+    <div class="card p-3 sm:p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">3 · Visualizador 3D</h2>
+        <button id="btnReset" class="text-xs text-zinc-400 hover:text-orange-400">↺ Recentrar vista</button>
+      </div>
+      <div id="viewer"></div>
+      <div class="flex items-center gap-2 justify-between flex-wrap">
+        <button id="stPrev" class="btn btn-dk !py-2">◀</button>
+        <div id="stDots" class="flex gap-1.5 items-center"></div>
+        <button id="stNext" class="btn btn-dk !py-2">▶</button>
+      </div>
+      <div class="bg-[#18181B] rounded-xl p-3">
+        <p id="stTitle" class="font-bold text-sm"></p>
+        <p id="stText" class="text-sm text-zinc-300 mt-1"></p>
+        <p id="stParts" class="text-xs text-orange-300 mt-2"></p>
+      </div>
+    </div>
+
+    <div class="card p-3 sm:p-4 space-y-3">
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">4 · Plano de Corte</h2>
+      <div class="overflow-x-auto"><table class="cut" id="tabela"></table></div>
+      <div id="resumo" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      <ul id="notas" class="text-xs text-zinc-400 list-disc pl-5 space-y-1"></ul>
+    </div>
+
+    <div class="card p-3 sm:p-4 space-y-3">
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">5 · Lista de Ferragens</h2>
+      <div class="overflow-x-auto"><table class="cut" id="ferragens"></table></div>
+      <p class="text-xs text-zinc-500">Quantidades estimadas. Confirme comprimentos de parafuso conforme a espessura da chapa.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="text-center text-xs text-zinc-600 py-6">CorteFácil PRO · <span class="text-zinc-500">by Vanthrabit</span></footer>
+<div id="toast"></div>
+
+<script>
+/* ===================== CORTEFÁCIL PRO · NÚCLEO PARAMÉTRICO ===================== */
+/* Unidades internas: cm no 3D; mm no plano de corte e DXF. Eixos: X=largura, Y=altura, Z=profundidade (frente em Z=P). */
+
+function lerNumero(val, fallback) {
+  if (fallback === undefined) fallback = 0;
+  if (typeof val === 'number') return isFinite(val) ? val : fallback;
+  let s = String(val == null ? '' : val).trim().replace(/\s/g, '');
+  if (!s) return fallback;
+  if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '');
+  s = s.replace(',', '.');
+  const n = parseFloat(s);
+  return isFinite(n) ? n : fallback;
+}
+const r1 = n => Math.round(n * 10) / 10;
+const sf = d => (d > 45 ? 6 : 4);
+
+/* ---------- construtor de peças ---------- */
+function mk(t) {
+  const k = { t, parts: [], hwList: [], notes: [] };
+  k.box = (name, step, x, y, z, sx, sy, sz, o) => {
+    o = o || {};
+    if (sx <= 0 || sy <= 0 || sz <= 0) return;
+    k.parts.push(Object.assign({ kind: 'box', name, step, pos: [x, y, z], size: [sx, sy, sz], fb: [1, 0], sc: 0, hf: [] }, o));
+  };
+  // Tábua inclinada entre dois pontos do perfil lateral (z,y), offset para dentro (polígono CCW)
+  k.slope = (name, step, pa, pb, x0, width, o) => {
+    o = o || {};
+    const dz = pb[0] - pa[0], dy = pb[1] - pa[1], len = Math.hypot(dz, dy);
+    const nz = -dy / len, ny = dz / len;
+    const cz = (pa[0] + pb[0]) / 2 + nz * t / 2, cy = (pa[1] + pb[1]) / 2 + ny * t / 2;
+    const hl = (o.holesLocal || []); // {a (cm ao longo da largura), b (cm ao longo do comprimento), d (mm)}
+    k.parts.push(Object.assign({
+      kind: 'rot', name, step, center: [x0 + width / 2, cy, cz], size: [width, t, len], rotX: Math.atan2(-dy, dz),
+      fb: [1, 0], sc: 0, holesLocal: hl, hf: hl.map(h => ({ a: h.a * 10, b: h.b * 10, d: h.d }))
+    }, o));
+  };
+  // Peça com contorno real (perfil) extrudida na espessura
+  k.prof = (name, step, poly, axis, off, o) => {
+    o = o || {};
+    k.parts.push(Object.assign({ kind: 'prof', name, step, poly, axis, off, uOff: 0, vOff: 0, holes: [], sc: 0 }, o));
+  };
+  k.cyl = (name, step, x, y, z, len, r) => k.parts.push({ kind: 'cyl', name, step, pos: [x, y, z], len, r, nocut: true });
+  k.hw = (item, qty, obs) => {
+    if (!qty) return;
+    const e = k.hwList.find(h => h.item === item);
+    if (e) e.qty += qty; else k.hwList.push({ item, qty, obs: obs || '' });
+  };
+  return k;
+}
+
+/* ---------- helpers de móveis ---------- */
+function carcass(k, o) {
+  const t = k.t, { L, A, P } = o, y0 = o.rod ? 10 : 0, Wi = L - 2 * t;
+  const st = Object.assign({ lat: 1, base: 1, rod: 2, fundo: 2, tampo: 4 }, o.st || {});
+  const hLat = o.tampoSobre ? A - t : A;
+  k.box('Lateral', st.lat, 0, 0, 0, t, hLat, P, { fb: [1, 0] });
+  k.box('Lateral', st.lat, L - t, 0, 0, t, hLat, P, { fb: [1, 0] });
+  k.box('Base', st.base, t, y0, t, Wi, t, P - t, { fb: [1, 0], sc: sf(P) });
+  if (o.rod) k.box('Rodapé frontal', st.rod, t, 0, P - 5 - t, Wi, y0, t, { fb: [1, 0], sc: 2 });
+  if (o.tampoSobre) k.box('Tampo', st.tampo, 0, A - t, 0, L, t, P, { fb: [2, 2], sc: sf(P) + 2 });
+  else k.box('Tampo', st.tampo, t, A - t, t, Wi, t, P - t, { fb: [1, 0], sc: sf(P) });
+  const hF = A - t - (y0 + t);
+  if (o.fundo !== false) k.box('Fundo', st.fundo, t, y0 + t, 0, Wi, hF, t, { fb: [0, 0], sc: 2 * Math.ceil(hF / 35) + 2 * Math.ceil(Wi / 40) });
+  return { Wi, y0, yIn0: y0 + t, yIn1: A - t, dIn: P - t };
+}
+function shelves(k, n, x, w, yA, yB, z, d, step, name) {
+  const t = k.t, gap = (yB - yA - n * t) / (n + 1);
+  for (let i = 0; i < n; i++) k.box(name || 'Prateleira', step, x, yA + gap * (i + 1) + t * i, z, w, t, d, { fb: [1, 0], sc: sf(d) });
+}
+function doors(k, n, x0, x1, y0, y1, z, step, inset) {
+  const t = k.t, g = 0.3, w = (x1 - x0 - g * (n + 1)) / n, h = (y1 - y0) - 2 * g;
+  const nd = h <= 90 ? 2 : h <= 150 ? 3 : 4;
+  for (let i = 0; i < n; i++) {
+    const left = i === 0 || (n > 1 && i < n / 2);
+    const a = left ? 22.5 : w * 10 - 22.5;
+    const hf = [];
+    for (let j = 0; j < nd; j++) hf.push({ a, b: 100 + j * (h * 10 - 200) / (nd - 1), d: 35 });
+    k.box(inset ? 'Porta (embutida)' : 'Porta', step, x0 + g + i * (w + g), y0 + g, z, w, h, t, { fb: [2, 2], hf });
+  }
+  k.hw('Dobradiças caneco 35 mm', n * nd, inset ? 'curva (porta embutida)' : 'reta (porta sobreposta)');
+  k.hw('Puxadores', n);
+}
+function drawers(k, n, o) {
+  const t = k.t, g = 0.3, { x0, Wi, yA, yB, P, fx0, fx1, sBox, sFront } = o;
+  const hf = (yB - yA - g * (n + 1)) / n;
+  let Pd = Math.floor((P - t - 2) / 5) * 5; Pd = Math.min(55, Math.max(Math.min(25, P - t - 2), Pd));
+  const Wb = Wi - 2.5, xb = x0 + 1.25, hb = Math.max(6, hf - 5);
+  for (let i = 0; i < n; i++) {
+    const yF = yA + g + i * (hf + g), yb = yF + 2;
+    k.box('Frente de gaveta', sFront, fx0 + g, yF, P, fx1 - fx0 - 2 * g, hf, t, { fb: [2, 2], sc: 4 });
+    k.box('Fundo de gaveta', sBox, xb, yb, P - Pd, Wb, t, Pd, { fb: [0, 0], sc: 8, int: true });
+    k.box('Lateral de gaveta', sBox, xb, yb + t, P - Pd, t, hb - t, Pd, { fb: [1, 0], int: true });
+    k.box('Lateral de gaveta', sBox, xb + Wb - t, yb + t, P - Pd, t, hb - t, Pd, { fb: [1, 0], int: true });
+    k.box('Frente interna de gaveta', sBox, xb + t, yb + t, P - t, Wb - 2 * t, hb - t, t, { fb: [1, 0], sc: 4, int: true });
+    k.box('Traseira de gaveta', sBox, xb + t, yb + t, P - Pd, Wb - 2 * t, hb - t, t, { fb: [1, 0], sc: 4, int: true });
+  }
+  k.hw('Corrediças telescópicas (pares)', n, Pd + ' cm · folga 12,5 mm por lado');
+  k.hw('Puxadores', n);
+  k.notes.push('Caixa de gaveta com 2,5 cm a menos que o vão interno (' + r1(Wi) + ' cm para ' + r1(Wb) + ' cm) para as corrediças.');
+}
+
+/* ---------- arcade (bartop e chão) ---------- */
+function arcade(k, v, full) {
+  const t = k.t, { L, A, P } = v, Wi = L - 2 * t;
+  const pts = full
+    ? [[0, 0], [P, 0], [P, 0.52 * A], [0.70 * P, 0.57 * A], [0.45 * P, 0.83 * A], [0.56 * P, 0.86 * A], [0.56 * P, A], [0, A]]
+    : [[0, 0], [P, 0], [P, 0.28 * A], [0.64 * P, 0.40 * A], [0.40 * P, 0.86 * A], [0.52 * P, 0.89 * A], [0.52 * P, A], [0, A]];
+  k.prof('Lateral (perfil arcade)', 1, pts, 'x', 0, { fbPer: true });
+  k.prof('Lateral (perfil arcade)', 1, pts, 'x', L - t, { fbPer: true });
+  k.box('Base', 1, t, 0, 0, Wi, t, P, { fb: [1, 0], sc: sf(P) });
+  // furos do painel de comandos
+  const cpLen = Math.hypot(pts[3][0] - pts[2][0], pts[3][1] - pts[2][1]);
+  const holes = [], players = Wi >= 50 ? 2 : 1, half = Wi / players, bm = cpLen / 2;
+  for (let p = 0; p < players; p++) {
+    const aj = p * half + Math.max(3, (half - 15) / 2);
+    holes.push({ a: aj, b: bm, d: 28 });
+    [7, 11, 15].forEach(dx => { holes.push({ a: aj + dx, b: bm - 2.2, d: 30 }); holes.push({ a: aj + dx, b: bm + 2.2, d: 30 }); });
+    if (cpLen > 14) holes.push({ a: aj + 11, b: Math.min(cpLen - 2.5, bm + 6.5), d: 28 });
+  }
+  if (full) {
+    const yT = 0.52 * A - t - 12;
+    k.box('Travessa frontal', 2, t, yT, P - t, Wi, 12, t, { fb: [1, 0], sc: 4 });
+    k.box('Prateleira interna', 2, t, 0.26 * A, t, Wi, t, P - 2 * t - 1, { fb: [1, 0], sc: sf(P) });
+    k.slope('Painel de comandos (inclinado)', 3, pts[2], pts[3], t, Wi, { holesLocal: holes, fb: [2, 0], sc: 6 });
+    k.slope('Suporte do monitor (inclinado)', 4, pts[3], pts[4], t, Wi, { fb: [0, 0], sc: 6 });
+    k.slope('Moldura inferior da marquise', 4, pts[4], pts[5], t, Wi, { fb: [1, 0], sc: 4 });
+    k.slope('Marquise (frontal)', 4, pts[5], pts[6], t, Wi, { fb: [1, 0], sc: 4 });
+    k.slope('Tampo superior', 5, pts[6], pts[7], t, Wi, { fb: [1, 0], sc: 4 });
+    k.slope('Tampa traseira', 5, [0, A - t], [0, t], t, Wi, { fb: [0, 0], sc: 8, holesLocal: [{ a: Wi / 2, b: (A - 2 * t) * 0.2, d: 80 }] });
+    doors(k, 1, t, L - t, t, yT, P - t, 5, true);
+    k.hw('Fechadura de armário', 1);
+  } else {
+    k.slope('Painel frontal', 2, [P, t], pts[2], t, Wi, { fb: [0, 0], sc: 4 });
+    k.slope('Painel de comandos (inclinado)', 3, pts[2], pts[3], t, Wi, { holesLocal: holes, fb: [2, 0], sc: 6 });
+    k.slope('Suporte do monitor (inclinado)', 4, pts[3], pts[4], t, Wi, { fb: [0, 0], sc: 6 });
+    k.slope('Moldura inferior da marquise', 4, pts[4], pts[5], t, Wi, { fb: [1, 0], sc: 4 });
+    k.slope('Marquise (frontal)', 5, pts[5], pts[6], t, Wi, { fb: [1, 0], sc: 4 });
+    k.slope('Tampo superior', 5, pts[6], pts[7], t, Wi, { fb: [1, 0], sc: 4 });
+    k.slope('Tampa traseira', 5, [0, A - t], [0, t], t, Wi, { fb: [0, 0], sc: 8, holesLocal: [{ a: Wi / 2, b: (A - 2 * t) * 0.25, d: 80 }] });
+  }
+  k.hw('Cantoneiras L (painéis inclinados)', 8);
+  k.notes.push('Painéis inclinados: cortar topos em chanfro (ângulo do perfil) ou conferir na montagem. Furos: joystick Ø28 mm, botões Ø30 mm.');
+}
+
+/* ---------- catálogo ---------- */
+const CATS = ['Oficina, Eletrónica & Lazer', 'Cozinha, Lavandaria & Apoio', 'Mesas & Escritório', 'Quartos & Organização', 'Extras de CNC (Encaixe)'];
+const PROJ = [
+  { id: 'bancada', cat: 0, nome: 'Bancada de Eletrônica', desc: 'Tampo reforçado (duplo), prateleira superior elevada a 25 cm e painel traseiro organizador furado tipo pegboard.',
+    d: { L: 120, A: 90, P: 60, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    steps: ['Fixe as duas laterais à travessa traseira (saia estrutural).', 'Instale a prateleira inferior entre as laterais.', 'Monte o tampo reforçado: camada inferior + camada superior colada e parafusada.', 'Fixe os montantes e o painel organizador traseiro sobre o tampo.', 'Instale a prateleira superior elevada (equipamentos, fonte, estação de solda).'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, Wi = L - 2 * t, dS = Math.min(25, P / 2);
+      k.box('Lateral', 1, 0, 0, 0, t, A - 2 * t, P, { fb: [1, 0] });
+      k.box('Lateral', 1, L - t, 0, 0, t, A - 2 * t, P, { fb: [1, 0] });
+      k.box('Travessa traseira (saia)', 1, t, A - 2 * t - 12, 0, Wi, 12, t, { fb: [0, 0], sc: 4 });
+      k.box('Prateleira inferior', 2, t, 15, t, Wi, t, P - t, { fb: [1, 0], sc: sf(P) });
+      k.box('Tampo (camada inferior)', 3, 0, A - 2 * t, 0, L, t, P, { fb: [0, 0], sc: 6 });
+      k.box('Tampo (camada superior)', 3, 0, A - t, 0, L, t, P, { fb: [2, 2], sc: 8 });
+      k.box('Montante da prateleira', 4, 0, A, 0, t, 25, dS, { fb: [1, 0], sc: 2 });
+      k.box('Montante da prateleira', 4, L - t, A, 0, t, 25, dS, { fb: [1, 0], sc: 2 });
+      const hf = [];
+      for (let a = 40; a <= Wi * 10 - 40; a += 50) for (let b = 50; b <= 200; b += 50) hf.push({ a, b, d: 6 });
+      k.box('Painel traseiro organizador', 4, t, A, 0, Wi, 25, t, { fb: [1, 0], sc: 6, hf });
+      k.box('Prateleira superior elevada', 5, 0, A + 25, 0, L, t, dS, { fb: [1, 2], sc: 4 });
+      k.hw('Cantoneiras L', 4, 'laterais × tampo');
+      k.notes.push('Painel organizador com furação Ø6 mm a cada 50 mm (ganchos tipo pegboard).');
+    } },
+  { id: 'bartop', cat: 0, nome: 'Bartop Arcade', desc: 'Laterais em perfil de fliperama, painel de comandos inclinado com furos Ø28/Ø30 mm, suporte de monitor inclinado, marquise e tampa traseira.',
+    d: { L: 60, A: 72, P: 55, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    steps: ['Fixe as duas laterais em perfil à base.', 'Instale o painel frontal inferior.', 'Monte o painel de comandos inclinado (já furado para joysticks e botões).', 'Instale o suporte inclinado do monitor e a moldura da marquise.', 'Feche com a marquise, o tampo superior e a tampa traseira.'],
+    gen(k, v) { arcade(k, v, false); } },
+  { id: 'arcade', cat: 0, nome: 'Máquina Arcade de Chão (Full Size)', desc: 'Versão alta completa com armário inferior com porta embutida, prateleira interna, painel de comandos e marquise.',
+    d: { L: 70, A: 175, P: 75, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    steps: ['Fixe as duas laterais em perfil à base.', 'Instale a travessa frontal e a prateleira interna do armário.', 'Monte o painel de comandos inclinado (furado).', 'Instale suporte do monitor, moldura e marquise.', 'Feche com tampo, tampa traseira e a porta do armário inferior.'],
+    gen(k, v) { arcade(k, v, true); } },
+  { id: 'rack', cat: 0, nome: 'Rack Móvel para Equipamentos de Som', desc: 'Torre com base reforçada (dupla) sobre rodízios e prateleiras para amplificadores, fontes e baterias.',
+    d: { L: 55, A: 110, P: 50, esp: 18, prat: 3 }, f: ['L', 'A', 'P', 'esp', 'prat'], lim: { prat: [1, 5] },
+    steps: ['Fixe a base inferior às duas laterais.', 'Coloque o reforço da base (base dupla).', 'Instale as prateleiras.', 'Feche o fundo (com passagens de cabos).', 'Fixe o tampo e instale os rodízios.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, Wi = L - 2 * t;
+      k.box('Base inferior', 1, 0, 0, 0, L, t, P, { fb: [2, 2], sc: 6 });
+      k.box('Lateral', 1, 0, t, 0, t, A - 2 * t, P, { fb: [1, 0] });
+      k.box('Lateral', 1, L - t, t, 0, t, A - 2 * t, P, { fb: [1, 0] });
+      k.box('Reforço da base', 2, t, t, t, Wi, t, P - t, { fb: [1, 0], sc: 8 });
+      shelves(k, v.prat, t, Wi, 2 * t, A - t, t, P - t, 3);
+      const hF = A - 3 * t;
+      k.box('Fundo', 4, t, 2 * t, 0, Wi, hF, t, { fb: [0, 0], sc: 2 * Math.ceil(hF / 35) + 4, hf: [{ a: Wi * 3, b: 80, d: 60 }, { a: Wi * 7, b: 80, d: 60 }, { a: Wi * 5, b: hF * 10 - 80, d: 60 }] });
+      k.box('Tampo', 5, 0, A - t, 0, L, t, P, { fb: [2, 2], sc: sf(P) + 2 });
+      k.hw('Rodízios giratórios (2 com travão)', 4, 'parafusos 4,0×16 mm');
+      k.notes.push('Fundo com 3 furos Ø60 mm para passagem de cabos e ventilação.');
+    } },
+  { id: 'balcao_simples', cat: 1, nome: 'Balcão Simples com Prateleiras', desc: 'Base, laterais, tampo, fundo e 1 a 3 prateleiras internas. Portas opcionais.',
+    d: { L: 120, A: 90, P: 55, esp: 18, prat: 1, portas: true, rodape: true }, f: ['L', 'A', 'P', 'esp', 'prat', 'portas', 'rodape'], lim: { prat: [1, 3] },
+    steps: ['Fixe a base às duas laterais.', 'Coloque o rodapé e o fundo.', 'Instale as prateleiras internas.', 'Fixe o tampo por cima das laterais.', 'Instale as portas e regule as dobradiças.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: v.rodape, tampoSobre: true });
+      shelves(k, v.prat, t, c.Wi, c.yIn0, c.yIn1, t, P - t - (v.portas ? 2 : 0), 3);
+      if (v.portas) doors(k, L > 60 ? 2 : 1, 0, L, c.y0, A - t, P, 5);
+      if (!v.rodape) k.hw('Sapatas niveladoras', 4);
+    } },
+  { id: 'balcao_gavetas', cat: 1, nome: 'Balcão com Gavetas', desc: '1 a 5 gavetas com corrediças telescópicas (desconto automático de 2,5 cm na largura da caixa).',
+    d: { L: 60, A: 90, P: 55, esp: 18, gav: 4, rodape: true }, f: ['L', 'A', 'P', 'esp', 'gav', 'rodape'], lim: { gav: [1, 5] },
+    steps: ['Fixe a base às laterais (e o rodapé).', 'Feche o fundo.', 'Fixe o tampo.', 'Monte as caixas das gavetas e instale as corrediças.', 'Fixe as frentes das gavetas com folga de 3 mm.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: v.rodape, tampoSobre: true, st: { rod: 1, fundo: 2, tampo: 3 } });
+      drawers(k, v.gav, { x0: t, Wi: c.Wi, yA: c.y0, yB: A - t, P, fx0: 0, fx1: L, sBox: 4, sFront: 5 });
+      if (!v.rodape) k.hw('Sapatas niveladoras', 4);
+    } },
+  { id: 'balcao_misto', cat: 1, nome: 'Balcão Misto (Gaveta + Portas)', desc: '1 gaveta superior para talheres + 2 portas inferiores com prateleira.',
+    d: { L: 80, A: 90, P: 55, esp: 18, rodape: true }, f: ['L', 'A', 'P', 'esp', 'rodape'],
+    steps: ['Fixe a base às laterais e o rodapé.', 'Instale a divisória horizontal, a prateleira e o fundo.', 'Fixe o tampo.', 'Monte a gaveta de talheres (caixa + frente).', 'Instale as duas portas inferiores.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: v.rodape, tampoSobre: true, st: { rod: 1, fundo: 2, tampo: 3 } });
+      const yDiv = A - t - 15 - t;
+      k.box('Divisória horizontal', 2, t, yDiv, t, c.Wi, t, P - t, { fb: [1, 0], sc: sf(P) });
+      shelves(k, 1, t, c.Wi, c.yIn0, yDiv, t, P - t - 2, 2);
+      drawers(k, 1, { x0: t, Wi: c.Wi, yA: yDiv, yB: A - t, P, fx0: 0, fx1: L, sBox: 4, sFront: 4 });
+      doors(k, 2, 0, L, c.y0, yDiv, P, 5);
+      if (!v.rodape) k.hw('Sapatas niveladoras', 4);
+    } },
+  { id: 'aereo', cat: 1, nome: 'Armário Aéreo Suspenso', desc: 'Módulo de parede com profundidade reduzida e travessa traseira de fixação.',
+    d: { L: 80, A: 70, P: 32, esp: 15, prat: 1, portas: true }, f: ['L', 'A', 'P', 'esp', 'prat', 'portas'], lim: { prat: [0, 3] },
+    steps: ['Monte a caixa: laterais, base e tampo.', 'Fixe o fundo e a travessa traseira de fixação.', 'Instale as prateleiras.', 'Instale as portas.', 'Fixe na parede pela travessa (buchas S8) e regule as portas.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: false, tampoSobre: false, st: { tampo: 1, fundo: 2 } });
+      k.box('Travessa traseira de fixação', 2, t, A - t - 10, t, c.Wi, 10, t, { fb: [0, 0], sc: 4 });
+      if (v.prat > 0) shelves(k, v.prat, t, c.Wi, c.yIn0, A - t - 10, 2 * t, P - 2 * t - (v.portas ? 2 : 0), 3);
+      if (v.portas) doors(k, L > 60 ? 2 : 1, 0, L, 0, A, P, 4);
+      k.hw('Parafusos 5×60 mm + buchas S8 (parede)', 4, 'pela travessa de fixação');
+    } },
+  { id: 'ilha', cat: 1, nome: 'Ilha / Bancada Gourmet', desc: 'Balcão central com tampo avançado 30 cm num dos lados para bancos altos.',
+    d: { L: 150, A: 90, P: 60, esp: 18, prat: 1, portas: true, rodape: true }, f: ['L', 'A', 'P', 'esp', 'prat', 'portas', 'rodape'], lim: { prat: [1, 3] },
+    steps: ['Fixe a base às laterais.', 'Coloque rodapé e painel traseiro (lado dos bancos).', 'Instale as prateleiras.', 'Fixe o tampo avançado 30 cm (com cantoneiras).', 'Instale as portas do lado de serviço.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: v.rodape, tampoSobre: true, st: { tampo: 99 } });
+      k.parts = k.parts.filter(p => p.name !== 'Tampo');
+      k.box('Tampo avançado (+30 cm)', 4, 0, A - t, -30, L, t, P + 30, { fb: [2, 2], sc: 8 });
+      shelves(k, v.prat, t, c.Wi, c.yIn0, c.yIn1, t, P - t - (v.portas ? 2 : 0), 3);
+      if (v.portas) doors(k, L > 120 ? 3 : 2, 0, L, c.y0, A - t, P, 5);
+      k.hw('Cantoneiras L reforçadas (avanço)', 4);
+      if (!v.rodape) k.hw('Sapatas niveladoras', 4);
+    } },
+  { id: 'mesa_reta', cat: 2, nome: 'Mesa Reta Tradicional', desc: 'Tampo, 4 pés em cantoneira (2 tábuas cada) e saia estrutural anti-balanço.',
+    d: { L: 140, A: 75, P: 80, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    steps: ['Cole e parafuse as tábuas dos 4 pés (secção em L).', 'Fixe as saias longas entre os pés.', 'Fixe as saias laterais.', 'Instale as travessas inferiores anti-balanço.', 'Fixe o tampo com cantoneiras.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, ov = 2, H = A - t;
+      for (const sx of [0, 1]) for (const sz of [0, 1]) {
+        const xa = sx ? L - ov - 7 : ov, za = sz ? P - ov - t : ov;
+        k.box('Pé (tábua A)', 1, xa, 0, za, 7, H, t, { fb: [2, 0], sc: 4 });
+        const xb = sx ? L - ov - t : ov, zb = sz ? P - ov - 7 : ov + t;
+        k.box('Pé (tábua B)', 1, xb, 0, zb, t, H, 7 - t, { fb: [1, 0] });
+      }
+      const lx = L - 2 * ov - 14, lz = P - 2 * ov - 14;
+      k.box('Saia longa', 2, ov + 7, H - 10, ov, lx, 10, t, { fb: [1, 0], sc: 4 });
+      k.box('Saia longa', 2, ov + 7, H - 10, P - ov - t, lx, 10, t, { fb: [1, 0], sc: 4 });
+      k.box('Saia lateral', 3, ov, H - 10, ov + 7, t, 10, lz, { fb: [1, 0], sc: 4 });
+      k.box('Saia lateral', 3, L - ov - t, H - 10, ov + 7, t, 10, lz, { fb: [1, 0], sc: 4 });
+      k.box('Travessa inferior', 4, ov, 15, ov + 7, t, 7, lz, { fb: [2, 0], sc: 4 });
+      k.box('Travessa inferior', 4, L - ov - t, 15, ov + 7, t, 7, lz, { fb: [2, 0], sc: 4 });
+      k.box('Tampo', 5, 0, H, 0, L, t, P, { fb: [2, 2] });
+      k.hw('Cantoneiras L', 8, 'saia × tampo');
+    } },
+  { id: 'mesa_l', cat: 2, nome: 'Secretária em "L" de Canto', desc: 'Duas bancadas unidas a 90° com painel de canto e chapa de união (reforço central).',
+    d: { L: 160, L2: 140, A: 75, P: 60, esp: 18 }, f: ['L', 'L2', 'A', 'P', 'esp'],
+    steps: ['Posicione os dois painéis laterais (pés).', 'Instale o painel de canto e a chapa de união (reforço central).', 'Fixe as saias (traseira e do retorno).', 'Fixe o tampo principal.', 'Fixe o tampo do retorno, unido a 90° sobre a chapa de união.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, L2 = Math.max(v.L2, P + 30);
+      k.box('Painel lateral (pé)', 1, 0, 0, 0, t, A - t, P, { fb: [1, 0] });
+      k.box('Painel lateral do retorno (pé)', 1, L - P, 0, L2 - t, P, A - t, t, { fb: [1, 0] });
+      k.box('Painel de canto (reforço)', 2, L - P, 0, P - t, P, A - 2 * t, t, { fb: [1, 0], sc: 6 });
+      k.box('Chapa de união (reforço central)', 2, L - P + 5, A - 2 * t, P - 10, P - 10, t, 20, { fb: [0, 0], sc: 8 });
+      k.box('Saia traseira', 3, t, A - t - 15, 0, L - t, 15, t, { fb: [0, 0], sc: 6 });
+      k.box('Saia do retorno', 3, L - t, A - t - 15, P, t, 15, L2 - P - t, { fb: [0, 0], sc: 6 });
+      k.box('Tampo principal', 4, 0, A - t, 0, L, t, P, { fb: [2, 1] });
+      k.box('Tampo do retorno', 5, L - P, A - t, P, P, t, L2 - P, { fb: [1, 2] });
+      k.hw('Cantoneiras L', 10, 'tampos × painéis/saias');
+    } },
+  { id: 'mesa_ind', cat: 2, nome: 'Secretária Estilo Industrial', desc: 'Pés laterais em "U" ou trapézio (contorno real para CNC) + travessa central.',
+    d: { L: 140, A: 75, P: 70, esp: 25, pe: 'U' }, f: ['L', 'A', 'P', 'esp', 'pe'],
+    steps: ['Corte e posicione os dois pés laterais.', 'Fixe a travessa central superior.', 'Fixe a travessa inferior (apoio dos pés).', 'Coloque as cantoneiras de fixação do tampo.', 'Fixe o tampo.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, H = A - t, Pz = P - 6, b = 8;
+      const poly = v.pe === 'Trapézio'
+        ? [[0, 0], [b + 2, 0], [b + 6, H - b], [Pz - b - 6, H - b], [Pz - b - 2, 0], [Pz, 0], [Pz - 6, H], [6, H]]
+        : [[0, 0], [b, 0], [b, H - b], [Pz - b, H - b], [Pz - b, 0], [Pz, 0], [Pz, H], [0, H]];
+      k.prof('Pé lateral (' + v.pe + ')', 1, poly, 'x', 6, { uOff: 3, fbPer: true });
+      k.prof('Pé lateral (' + v.pe + ')', 1, poly, 'x', L - 6 - t, { uOff: 3, fbPer: true });
+      const lx = L - 12 - 2 * t;
+      k.box('Travessa central', 2, 6 + t, H - 15, P / 2 - t / 2, lx, 15, t, { fb: [1, 0], sc: 4 });
+      k.box('Travessa inferior', 3, 6 + t, 12, P / 2 - t / 2, lx, 10, t, { fb: [2, 0], sc: 4 });
+      k.box('Tampo', 5, 0, H, 0, L, t, P, { fb: [2, 2] });
+      k.hw('Cantoneiras L', 8, 'tampo × pés/travessa');
+    } },
+  { id: 'mesa_dobravel', cat: 2, nome: 'Mesa Dobrável de Parede', desc: 'Tampo articulado + mãos-francesas triangulares (contorno real) articuladas na parede.',
+    d: { L: 80, A: 75, P: 50, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    steps: ['Fixe a ripa de parede (nível!) com buchas.', 'Fixe os suportes verticais das mãos-francesas.', 'Articule as mãos-francesas nos suportes.', 'Instale o tampo articulado na ripa.', 'Teste abrir/fechar e verifique o nível.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, yT = A - t, hb = Math.min(50, yT - 15), d = 0.75 * P;
+      k.box('Ripa de parede', 1, 0, yT - 10, 0, L, 10, t, { fb: [1, 2], sc: 0 });
+      const xs = [8, L - 16];
+      xs.forEach(x => k.box('Suporte vertical', 2, x, yT - 10 - 42, 0, 8, 42, t, { fb: [1, 2] }));
+      const poly = [[t, yT - hb], [t + 4, yT - hb], [t + d, yT - 4], [t + d, yT], [t, yT]];
+      const r = (hb + d - Math.hypot(hb, d)) / 2;
+      const hole = { u: t + d / 3, v: yT - hb / 3, d: Math.min(50, r * 10 * 1.1) };
+      xs.forEach(x => k.prof('Mão-francesa triangular', 3, poly, 'x', x + 4 - t / 2, { holes: [hole], fbPer: true }));
+      k.box('Tampo articulado', 4, 0, yT, 0, L, t, P, { fb: [2, 2] });
+      k.hw('Dobradiças do tampo (reforçadas)', 3);
+      k.hw('Dobradiças das mãos-francesas', 4, '2 por braço');
+      k.hw('Parafusos 5×60 mm + buchas S8 (parede)', 7);
+    } },
+  { id: 'roupeiro', cat: 3, nome: 'Armário Provisório / Roupeiro Aberto', desc: 'Módulo alto com zona de varão para cabides + nichos laterais com prateleiras.',
+    d: { L: 100, A: 180, P: 50, esp: 18, prat: 4, rodape: true }, f: ['L', 'A', 'P', 'esp', 'prat', 'rodape'], lim: { prat: [2, 6] },
+    steps: ['Fixe a base às laterais e o rodapé.', 'Fixe o tampo e o fundo.', 'Instale a divisória vertical.', 'Instale o maleiro e o varão.', 'Instale as prateleiras dos nichos.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: v.rodape, tampoSobre: false, st: { rod: 1, tampo: 2, fundo: 2 } });
+      const xd = t + 0.6 * c.Wi;
+      k.box('Divisória vertical', 3, xd, c.yIn0, t, t, c.yIn1 - c.yIn0, P - t, { fb: [1, 0], sc: 6 });
+      const yM = A - t - 28 - t;
+      k.box('Maleiro', 4, t, yM, t, xd - t, t, P - t, { fb: [1, 0], sc: sf(P) });
+      k.cyl('Varão', 4, t, yM - 6, P / 2, xd - t, 1.25);
+      shelves(k, v.prat, xd + t, L - t - xd - t, c.yIn0, c.yIn1, t, P - t, 5, 'Prateleira do nicho');
+      k.hw('Varão Ø25 mm + 2 suportes', 1, r1(xd - t) + ' cm');
+    } },
+  { id: 'colmeia', cat: 3, nome: 'Estante Colmeia / Nichos', desc: 'Grelha modular com divisórias verticais e horizontais.',
+    d: { L: 120, A: 120, P: 30, esp: 18, col: 4, lin: 4 }, f: ['L', 'A', 'P', 'esp', 'col', 'lin'], lim: { col: [2, 6], lin: [2, 6] },
+    steps: ['Fixe a base às laterais.', 'Fixe o tampo.', 'Instale as divisórias verticais.', 'Instale as prateleiras de cada nicho.', 'Feche o fundo e esquadreje.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, nc = v.col, nl = v.lin;
+      const c = carcass(k, { L, A, P, rod: false, tampoSobre: false, st: { tampo: 2, fundo: 5 } });
+      const cw = (c.Wi - (nc - 1) * t) / nc, ch = (A - 2 * t - (nl - 1) * t) / nl;
+      for (let i = 1; i < nc; i++) k.box('Divisória vertical', 3, t + i * cw + (i - 1) * t, t, t, t, A - 2 * t, P - t, { fb: [1, 0], sc: 4 });
+      for (let j = 1; j < nl; j++) for (let i = 0; i < nc; i++)
+        k.box('Prateleira de nicho', 4, t + i * (cw + t), t + j * ch + (j - 1) * t, t, cw, t, P - t, { fb: [1, 0], sc: 4 });
+    } },
+  { id: 'sapateira', cat: 3, nome: 'Sapateira / Banco de Entrada', desc: 'Módulo baixo com assento reforçado (duplo) e 2 prateleiras inferiores.',
+    d: { L: 90, A: 48, P: 35, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    steps: ['Fixe a base às laterais e o rodapé.', 'Fixe o fundo e a divisória central.', 'Instale a prateleira intermédia.', 'Fixe a camada inferior do assento.', 'Cole e parafuse a camada superior do assento.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v, Wi = L - 2 * t, hL = A - 2 * t, y0 = 5;
+      k.box('Lateral', 1, 0, 0, 0, t, hL, P, { fb: [1, 0] });
+      k.box('Lateral', 1, L - t, 0, 0, t, hL, P, { fb: [1, 0] });
+      k.box('Base', 1, t, y0, t, Wi, t, P - t, { fb: [1, 0], sc: 4 });
+      k.box('Rodapé frontal', 1, t, 0, P - 2 - t, Wi, y0, t, { fb: [1, 0], sc: 2 });
+      const hF = hL - y0 - t;
+      k.box('Fundo', 2, t, y0 + t, 0, Wi, hF, t, { fb: [0, 0], sc: 8 });
+      const yS = y0 + t + (hL - y0 - t - t) / 2;
+      if (L > 70) {
+        k.box('Divisória central', 2, L / 2 - t / 2, y0 + t, t, t, hF, P - t, { fb: [1, 0], sc: 4 });
+        const w = (Wi - t) / 2;
+        k.box('Prateleira intermédia', 3, t, yS, t, w, t, P - t, { fb: [1, 0], sc: 4 });
+        k.box('Prateleira intermédia', 3, L / 2 + t / 2, yS, t, w, t, P - t, { fb: [1, 0], sc: 4 });
+      } else k.box('Prateleira intermédia', 3, t, yS, t, Wi, t, P - t, { fb: [1, 0], sc: 4 });
+      k.box('Assento (camada inferior)', 4, 0, hL, 0, L, t, P, { fb: [0, 0], sc: 6 });
+      k.box('Assento (camada superior)', 5, 0, hL + t, 0, L, t, P, { fb: [2, 2], sc: 8 });
+    } },
+  { id: 'cabeceira', cat: 3, nome: 'Mesinha de Cabeceira', desc: 'Módulo compacto com 1 gaveta + 1 nicho aberto.',
+    d: { L: 45, A: 55, P: 40, esp: 15, rodape: false }, f: ['L', 'A', 'P', 'esp', 'rodape'],
+    steps: ['Fixe a base às laterais.', 'Fixe o fundo e a divisória horizontal.', 'Fixe o tampo.', 'Monte a caixa da gaveta e as corrediças.', 'Fixe a frente da gaveta.'],
+    gen(k, v) {
+      const t = k.t, { L, A, P } = v;
+      const c = carcass(k, { L, A, P, rod: v.rodape, tampoSobre: true, st: { rod: 1, tampo: 3 } });
+      const yDiv = A - t - 15 - t;
+      k.box('Divisória horizontal', 2, t, yDiv, t, c.Wi, t, P - t, { fb: [1, 0], sc: 4 });
+      drawers(k, 1, { x0: t, Wi: c.Wi, yA: yDiv, yB: A - t, P, fx0: 0, fx1: L, sBox: 4, sFront: 5 });
+    } },
+  { id: 'cavalete', cat: 4, nome: 'Cavalete de Oficina Desmontável', desc: '2 peças com ranhuras a meia altura que se encaixam em "X" sem parafusos — ideal para CNC.',
+    d: { L: 80, A: 70, esp: 18 }, f: ['L', 'A', 'esp'],
+    steps: ['Posicione a peça A (ranhura virada para cima).', 'Confirme a folga das ranhuras (espessura + 0,5 mm).', 'Lixe as arestas e os cantos das ranhuras.', 'Encaixe a peça B (ranhura para baixo) a 90°.', 'Pressione até o fim e teste a estabilidade.'],
+    gen(k, v) {
+      const t = k.t, W = v.L, H = v.A, legW = 0.18 * W, ins = 0.12 * W, nH = 0.30 * H, s = t + 0.05, m = W / 2;
+      const A = [[0, 0], [legW, 0], [legW + 4, nH], [W - legW - 4, nH], [W - legW, 0], [W, 0], [W - ins, H], [m + s / 2, H], [m + s / 2, H / 2], [m - s / 2, H / 2], [m - s / 2, H], [ins, H]];
+      const B = [[0, 0], [legW, 0], [legW + 4, nH], [m - s / 2, nH], [m - s / 2, H / 2], [m + s / 2, H / 2], [m + s / 2, nH], [W - legW - 4, nH], [W - legW, 0], [W, 0], [W - ins, H], [ins, H]];
+      const holes = [{ u: W * 0.3, v: H * 0.78, d: 40 }, { u: W * 0.7, v: H * 0.78, d: 40 }];
+      k.prof('Peça A (ranhura superior)', 1, A, 'z', m - t / 2, { holes, fbPer: true });
+      k.prof('Peça B (ranhura inferior)', 4, B, 'x', m - t / 2, { holes, fbPer: true });
+      k.notes.push('Ranhuras com ' + r1(s * 10) + ' mm (espessura + 0,5 mm de folga). Sem parafusos.');
+    } }
+];
+
+/* ---------- planificação (peças em mm) ---------- */
+function polyArea(p) { let a = 0; for (let i = 0; i < p.length; i++) { const [x1, y1] = p[i], [x2, y2] = p[(i + 1) % p.length]; a += x1 * y2 - x2 * y1; } return a / 2; }
+function flatten(parts, t) {
+  const out = [];
+  parts.forEach(p => {
+    if (p.nocut) return;
+    let L, W, poly, holes = [], fita = 0;
+    if (p.kind === 'box' || p.kind === 'rot') {
+      let i1, i2;
+      if (p.kind === 'rot') { i1 = 0; i2 = 2; }
+      else { const s = p.size, ti = s.indexOf(Math.min(...s)); [i1, i2] = [0, 1, 2].filter(i => i !== ti); }
+      const a = p.size[i1] * 10, b = p.size[i2] * 10, hf = p.hf || [];
+      if (a >= b) { L = a; W = b; holes = hf.map(h => ({ x: h.a, y: h.b, d: h.d })); }
+      else { L = b; W = a; holes = hf.map(h => ({ x: h.b, y: h.a, d: h.d })); }
+      poly = [[0, 0], [L, 0], [L, W], [0, W]];
+      fita = ((p.fb || [0, 0])[0] * L + (p.fb || [0, 0])[1] * W) / 1000;
+    } else if (p.kind === 'prof') {
+      const mnu = Math.min(...p.poly.map(q => q[0])), mnv = Math.min(...p.poly.map(q => q[1]));
+      poly = p.poly.map(q => [(q[0] - mnu) * 10, (q[1] - mnv) * 10]);
+      if (polyArea(poly) < 0) poly.reverse();
+      holes = (p.holes || []).map(h => ({ x: (h.u - mnu) * 10, y: (h.v - mnv) * 10, d: h.d }));
+      const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]);
+      const bw = Math.max(...xs), bh = Math.max(...ys); L = Math.max(bw, bh); W = Math.min(bw, bh);
+      if (p.fbPer) for (let i = 0; i < poly.length; i++) { const q = poly[i], r = poly[(i + 1) % poly.length]; fita += Math.hypot(r[0] - q[0], r[1] - q[1]) / 1000; }
+    }
+    out.push({ name: p.name, step: p.step, L: r1(L), W: r1(W), esp: t * 10, poly, holes, fita, sc: p.sc || 0, int: !!p.int, shaped: p.kind === 'prof' });
+  });
+  return out;
+}
+function groupCut(flat) {
+  const g = [];
+  flat.forEach(f => {
+    const key = f.name + '|' + f.L + '|' + f.W;
+    const e = g.find(x => x.key === key);
+    if (e) { e.qty++; e.fita += f.fita; } else g.push({ key, name: f.name, L: f.L, W: f.W, esp: f.esp, qty: 1, fita: f.fita, shaped: f.shaped, holes: f.holes.length });
+  });
+  g.forEach((x, i) => x.id = 'P' + (i + 1));
+  flat.forEach(f => f.id = g.find(x => x.key === f.name + '|' + f.L + '|' + f.W).id);
+  return g;
+}
+const SHEET = { W: 2750, H: 1850 };
+function summary(flat, hwList) {
+  const area = flat.reduce((s, f) => s + (f.shaped ? Math.abs(polyArea(f.poly)) : f.L * f.W), 0) / 1e6;
+  const areaP = area * 1.15, chapas = Math.max(1, Math.ceil(areaP / (SHEET.W * SHEET.H / 1e6)));
+  const fita = flat.reduce((s, f) => s + f.fita, 0) * 1.1;
+  const scr = flat.reduce((s, f) => s + f.sc, 0), tapa = flat.filter(f => !f.int).reduce((s, f) => s + f.sc, 0);
+  const hw = [];
+  if (scr) hw.push({ item: 'Parafusos 4,0×40 mm', qty: Math.ceil(scr * 1.1), obs: '+10% de sobra' });
+  if (tapa) hw.push({ item: 'Tapa-furos adesivos (cor da chapa)', qty: tapa, obs: '' });
+  hwList.forEach(h => hw.push(h));
+  hw.push({ item: 'Cola branca PVA (montagem)', qty: 1, obs: 'frasco' });
+  return { area, areaP, chapas, fita, hw };
+}
+
+/* ---------- nesting + DXF R12 ---------- */
+function nest(flat) {
+  const gap = 15, m = 15, SW = SHEET.W, SH = SHEET.H, step = SW + 300;
+  const pcs = flat.map(f => {
+    let poly = f.poly.map(q => q.slice()), holes = f.holes.map(h => Object.assign({}, h));
+    let w = Math.max(...poly.map(q => q[0])), h = Math.max(...poly.map(q => q[1]));
+    const rot = () => { poly = poly.map(([x, y]) => [h - y, x]); holes = holes.map(o => ({ x: h - o.y, y: o.x, d: o.d })); [w, h] = [h, w]; };
+    if (h > w) rot();
+    if (w > SW - 2 * m && h <= SW - 2 * m && w <= SH - 2 * m) rot();
+    return { f, poly, holes, w, h };
+  }).sort((a, b) => b.h - a.h || b.w - a.w);
+  // First-Fit Decreasing Height: prateleiras (faixas) em todas as chapas abertas
+  const sheets = [], shelvesBy = [], over = [];
+  const place = (p, si, sh) => { p.ox = si * step + sh.x; p.oy = sh.y; sheets[si].push(p); sh.x += p.w + gap; };
+  pcs.forEach(p => {
+    if (p.w > SW - 2 * m || p.h > SH - 2 * m) { over.push(p); return; }
+    for (let si = 0; si < sheets.length; si++) {
+      const sh = shelvesBy[si].find(s => p.h <= s.h && s.x + p.w <= SW - m);
+      if (sh) { place(p, si, sh); return; }
+    }
+    for (let si = 0; si < sheets.length; si++) {
+      const ss = shelvesBy[si], last = ss[ss.length - 1], ny = last.y + last.h + gap;
+      if (ny + p.h <= SH - m) { const sh = { y: ny, h: p.h, x: m }; ss.push(sh); place(p, si, sh); return; }
+    }
+    sheets.push([]); const sh = { y: m, h: p.h, x: m }; shelvesBy.push([sh]); place(p, sheets.length - 1, sh);
+  });
+  over.forEach(p => { const si = sheets.length; sheets.push([p]); p.ox = si * step + m; p.oy = m; p.oversize = true; });
+  return { sheets: sheets.filter(s => s.length), over: over.length, step };
+}
+function semAcento(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, ''); }
+function makeDXF(flat, meta) {
+  const nz = nest(flat), o = [];
+  const f = n => (Math.round(n * 1000) / 1000).toFixed(3);
+  const push = (...a) => a.forEach(x => o.push(String(x)));
+  push(0, 'SECTION', 2, 'HEADER', 9, '$ACADVER', 1, 'AC1009', 9, '$INSBASE', 10, '0.0', 20, '0.0', 30, '0.0',
+    9, '$EXTMIN', 10, '0.0', 20, '0.0', 30, '0.0', 9, '$EXTMAX', 10, f(nz.sheets.length * nz.step), 20, f(SHEET.H), 30, '0.0', 0, 'ENDSEC');
+  push(0, 'SECTION', 2, 'TABLES');
+  push(0, 'TABLE', 2, 'LTYPE', 70, 1, 0, 'LTYPE', 2, 'CONTINUOUS', 70, 0, 3, 'Solid line', 72, 65, 73, 0, 40, '0.0', 0, 'ENDTAB');
+  const layers = [['CORTE', 7], ['FUROS', 1], ['TEXTO', 3], ['CHAPA', 8]];
+  push(0, 'TABLE', 2, 'LAYER', 70, layers.length);
+  layers.forEach(([n, c]) => push(0, 'LAYER', 2, n, 70, 0, 62, c, 6, 'CONTINUOUS'));
+  push(0, 'ENDTAB', 0, 'ENDSEC');
+  push(0, 'SECTION', 2, 'ENTITIES');
+  const pl = (layer, pts) => {
+    push(0, 'POLYLINE', 8, layer, 66, 1, 10, '0.0', 20, '0.0', 30, '0.0', 70, 1);
+    pts.forEach(([x, y]) => push(0, 'VERTEX', 8, layer, 10, f(x), 20, f(y), 30, '0.0'));
+    push(0, 'SEQEND', 8, layer);
+  };
+  const txt = (x, y, h, s) => push(0, 'TEXT', 8, 'TEXTO', 10, f(x), 20, f(y), 30, '0.0', 40, f(h), 1, semAcento(s));
+  nz.sheets.forEach((sh, i) => {
+    const ox = i * nz.step;
+    pl('CHAPA', [[ox, 0], [ox + SHEET.W, 0], [ox + SHEET.W, SHEET.H], [ox, SHEET.H]]);
+    txt(ox, SHEET.H + 30, 40, 'CHAPA ' + (i + 1) + ' - ' + SHEET.W + ' x ' + SHEET.H + ' mm - ' + meta.esp + ' mm - ' + meta.nome);
+    sh.forEach(p => {
+      pl('CORTE', p.poly.map(([x, y]) => [p.ox + x, p.oy + y]));
+      p.holes.forEach(hh => push(0, 'CIRCLE', 8, 'FUROS', 10, f(p.ox + hh.x), 20, f(p.oy + hh.y), 30, '0.0', 40, f(hh.d / 2)));
+      const th = Math.max(8, Math.min(30, p.h * 0.18));
+      txt(p.ox + 10, p.oy + p.h / 2 - th / 2, th, p.f.id + ' ' + p.f.name + (p.oversize ? ' (MAIOR QUE A CHAPA)' : ''));
+    });
+  });
+  push(0, 'ENDSEC', 0, 'EOF');
+  return { text: o.join('\r\n') + '\r\n', sheets: nz.sheets.length, over: nz.over };
+}
+
+/* ---------- leitura de valores ---------- */
+const FIELDS = {
+  L: { type: 'num', label: 'Largura', unit: 'cm', min: 15, max: 400 },
+  L2: { type: 'num', label: 'Comprimento do retorno', unit: 'cm', min: 60, max: 400 },
+  A: { type: 'num', label: 'Altura', unit: 'cm', min: 15, max: 260 },
+  P: { type: 'num', label: 'Profundidade', unit: 'cm', min: 15, max: 150 },
+  esp: { type: 'sel', label: 'Espessura da chapa', unit: 'mm', opts: [12, 15, 18, 25] },
+  prat: { type: 'num', label: 'Nº de prateleiras', int: true },
+  gav: { type: 'num', label: 'Nº de gavetas', int: true },
+  col: { type: 'num', label: 'Colunas de nichos', int: true },
+  lin: { type: 'num', label: 'Linhas de nichos', int: true },
+  portas: { type: 'chk', label: 'Portas (folga 3 mm)' },
+  rodape: { type: 'chk', label: 'Rodapé 10 cm' },
+  pe: { type: 'sel', label: 'Tipo de pé', opts: ['U', 'Trapézio'] }
+};
+function sanitize(def, raw) {
+  const v = {}, warn = [];
+  def.f.forEach(key => {
+    const F = FIELDS[key], dv = def.d[key];
+    if (F.type === 'num') {
+      let n = lerNumero(raw[key], dv);
+      const lim = (def.lim && def.lim[key]) || [F.min != null ? F.min : 0, F.max != null ? F.max : 999];
+      if (F.int) n = Math.round(n);
+      const c = Math.min(lim[1], Math.max(lim[0], n));
+      if (c !== n) warn.push(F.label + ' ajustado para ' + String(c).replace('.', ','));
+      v[key] = c;
+    } else if (F.type === 'sel') v[key] = key === 'esp' ? lerNumero(raw[key], dv) : (raw[key] || dv);
+    else v[key] = raw[key] == null ? dv : !!raw[key];
+  });
+  Object.keys(def.d).forEach(k2 => { if (v[k2] === undefined) v[k2] = def.d[k2]; });
+  return { v, warn };
+}
+function compute(def, raw) {
+  const { v, warn } = sanitize(def, raw), t = v.esp / 10, k = mk(t);
+  def.gen(k, v);
+  const flat = flatten(k.parts, t), groups = groupCut(flat), sum = summary(flat, k.hwList);
+  return { v, warn, t, parts: k.parts, flat, groups, sum, notes: k.notes };
+}
+
+if (typeof module !== 'undefined') module.exports = { PROJ, compute, makeDXF, lerNumero, FIELDS };
+
+</script>
+
+<script>
+/* ===================== UI · 3D · PDF ===================== */
+const $ = s => document.querySelector(s);
+const fmt = (n, d = 1) => { const s = (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return s.replace(/\.?0+$/, '').replace('.', ','); };
+const fmtF = (n, d) => n.toFixed(d).replace('.', ',');
+let cur = null, res = null, step = 0, timer = null;
+
+/* ---------- splash ---------- */
+(function () {
+  const sp = $('#splash'); let done = false;
+  const close = () => { if (done) return; done = true; sp.classList.add('hide'); setTimeout(() => sp.remove(), 600); };
+  sp.addEventListener('click', close); sp.addEventListener('touchstart', close, { passive: true });
+  setTimeout(close, 2500);
+})();
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200); }
+
+/* ---------- catálogo + pesquisa ---------- */
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function fillSelect(q) {
+  const sel = $('#projeto'), nq = norm(q || ''); sel.innerHTML = '';
+  let count = 0;
+  CATS.forEach((c, ci) => {
+    const items = PROJ.filter(p => p.cat === ci && (!nq || norm(p.nome + ' ' + p.desc + ' ' + c).includes(nq)));
+    if (!items.length) return;
+    const og = document.createElement('optgroup'); og.label = (ci + 1) + ' — ' + c;
+    items.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.nome; og.appendChild(o); count++; });
+    sel.appendChild(og);
+  });
+  if (!count) { const o = document.createElement('option'); o.textContent = 'Nenhum projeto encontrado'; o.disabled = true; sel.appendChild(o); return; }
+  if (cur && [...sel.options].some(o => o.value === cur.id)) sel.value = cur.id;
+  else { sel.selectedIndex = 0; loadProject(sel.value); }
+}
+$('#busca').addEventListener('input', e => fillSelect(e.target.value));
+$('#projeto').addEventListener('change', e => loadProject(e.target.value));
+
+/* ---------- campos dinâmicos ---------- */
+function loadProject(id) {
+  const def = PROJ.find(p => p.id === id); if (!def) return;
+  cur = def; step = 0;
+  $('#desc').textContent = def.desc;
+  const box = $('#campos'); box.innerHTML = '';
+  def.f.forEach(key => {
+    const F = FIELDS[key], dv = def.d[key], w = document.createElement('div');
+    const lim = def.lim && def.lim[key];
+    if (F.type === 'num') {
+      w.innerHTML = `<label class="lbl" for="f_${key}">${F.label}${F.unit ? ' (' + F.unit + ')' : ''}${lim ? ' · ' + lim[0] + '–' + lim[1] : ''}</label>
+        <input id="f_${key}" data-k="${key}" class="inp" type="text" inputmode="decimal" step="any" autocomplete="off" value="${String(dv).replace('.', ',')}">`;
+    } else if (F.type === 'sel') {
+      w.innerHTML = `<label class="lbl" for="f_${key}">${F.label}</label>
+        <select id="f_${key}" data-k="${key}" class="inp">${F.opts.map(o => `<option value="${o}" ${o == dv ? 'selected' : ''}>${o}${F.unit ? ' ' + F.unit : ''}</option>`).join('')}</select>`;
+    } else {
+      w.className = 'col-span-2';
+      w.innerHTML = `<label class="flex items-center gap-3 bg-[#18181B] border border-zinc-700 rounded-xl px-3 py-2.5 cursor-pointer">
+        <input id="f_${key}" data-k="${key}" type="checkbox" class="chk" ${dv ? 'checked' : ''}><span class="text-sm">${F.label}</span></label>`;
+    }
+    box.appendChild(w);
+  });
+  box.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.type === 'text' ? 'input' : 'change', () => { clearTimeout(timer); timer = setTimeout(() => recalc(false), 250); }));
+  recalc(true);
+}
+function readRaw() {
+  const raw = {};
+  $('#campos').querySelectorAll('[data-k]').forEach(el => { raw[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value; });
+  return raw;
+}
+
+/* ---------- recálculo ---------- */
+function recalc(refit) {
+  res = compute(cur, readRaw());
+  $('#avisos').textContent = res.warn.length ? '⚠ ' + res.warn.join(' · ') : '';
+  renderTable(); renderHw(); if (renderer) render3D(refit); renderStep();
+}
+function renderTable() {
+  const g = res.groups;
+  $('#tabela').innerHTML = `<thead><tr><th>#</th><th>Peça</th><th class="num">Qtd</th><th class="num">Compr. (mm)</th><th class="num">Larg. (mm)</th><th class="num">Esp.</th><th class="num">Fita (m)</th></tr></thead><tbody>` +
+    g.map(x => `<tr><td class="text-zinc-500">${x.id}</td><td>${x.name}${x.shaped ? ' <span class="pill">contorno CNC</span>' : ''}${x.holes ? ' <span class="pill">' + x.holes + ' furos</span>' : ''}</td><td class="num font-bold">${x.qty}</td><td class="num">${fmt(x.L)}</td><td class="num">${fmt(x.W)}</td><td class="num text-zinc-500">${x.esp}</td><td class="num">${fmtF(x.fita, 2)}</td></tr>`).join('') + '</tbody>';
+  const s = res.sum, dx = makeDXF(res.flat, { esp: res.v.esp, nome: cur.nome });
+  const tile = (k, v, sub) => `<div class="bg-[#18181B] rounded-xl p-3"><p class="text-[.65rem] uppercase tracking-wider text-zinc-500">${k}</p><p class="text-lg font-extrabold text-orange-400">${v}</p>${sub ? `<p class="text-[.7rem] text-zinc-500">${sub}</p>` : ''}</div>`;
+  $('#resumo').innerHTML = tile('Área líquida', fmtF(s.area, 2) + ' m²') + tile('Área +15% perda', fmtF(s.areaP, 2) + ' m²') +
+    tile('Chapas 2,75×1,85 m', s.chapas, 'por área · ' + dx.sheets + ' no layout DXF') + tile('Fita de borda', fmtF(s.fita, 1) + ' m', 'inclui +10%');
+  const notes = res.notes.slice();
+  notes.push('Medidas de corte já descontam a espessura da chapa (' + res.v.esp + ' mm). Peças inclinadas/contornadas: medida = retângulo envolvente.');
+  if (dx.over) notes.push('⚠ ' + dx.over + ' peça(s) maior(es) que a chapa padrão — precisa de emenda ou chapa maior.');
+  $('#notas').innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+}
+function renderHw() {
+  $('#ferragens').innerHTML = `<thead><tr><th>Item</th><th class="num">Qtd</th><th>Obs.</th></tr></thead><tbody>` +
+    res.sum.hw.map(h => `<tr><td>${h.item}</td><td class="num font-bold">${h.qty}</td><td class="text-zinc-400 text-xs">${h.obs}</td></tr>`).join('') + '</tbody>';
+}
+
+/* ---------- 3D ---------- */
+let renderer, scene, camera, controls, model;
+const COL = { base: 0xE5E7EB, hi: 0xFDBA74, metal: 0x9CA3AF };
+function initThree() {
+  const el = $('#viewer');
+  edgeMat = new THREE.LineBasicMaterial({ color: 0x000000 });
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0xffffff, 1);
+  el.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(35, 1, 1, 10000);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.12;
+  addLights(scene);
+  const ro = new ResizeObserver(resize); ro.observe(el); resize();
+  (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+}
+function addLights(sc) {
+  sc.add(new THREE.AmbientLight(0xffffff, 0.72));
+  const d = new THREE.DirectionalLight(0xffffff, 0.45); d.position.set(1, 2, 1.5); sc.add(d);
+  const d2 = new THREE.DirectionalLight(0xffffff, 0.18); d2.position.set(-1.5, 0.5, -1); sc.add(d2);
+}
+function resize() { const el = $('#viewer'), w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+
+let edgeMat = null;
+function mat(c) { return new THREE.MeshLambertMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }); }
+function withEdges(geo, m) { const mesh = new THREE.Mesh(geo, m); mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), edgeMat)); return mesh; }
+function circleLoop(r, seg) { const pts = []; for (let i = 0; i <= (seg || 32); i++) { const a = i / (seg || 32) * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r)); } return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), edgeMat); }
+
+function buildModel(parts, st, hiOn) {
+  const g = new THREE.Group();
+  parts.forEach(p => {
+    if (st && p.step > st) return;
+    const color = p.nocut ? COL.metal : (hiOn && st && p.step === st ? COL.hi : COL.base), m = mat(color);
+    let mesh;
+    if (p.kind === 'box') {
+      mesh = withEdges(new THREE.BoxGeometry(...p.size), m);
+      mesh.position.set(p.pos[0] + p.size[0] / 2, p.pos[1] + p.size[1] / 2, p.pos[2] + p.size[2] / 2);
+    } else if (p.kind === 'rot') {
+      const [w, t, len] = p.size;
+      mesh = withEdges(new THREE.BoxGeometry(w, t, len), m);
+      mesh.position.set(...p.center); mesh.rotation.x = p.rotX;
+      (p.holesLocal || []).forEach(h => [-1, 1].forEach(sd => {
+        const c = circleLoop(h.d / 20); c.position.set(h.a - w / 2, sd * (t / 2 + 0.03), h.b - len / 2); mesh.add(c);
+      }));
+    } else if (p.kind === 'prof') {
+      const sh = new THREE.Shape(); p.poly.forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1])); sh.closePath();
+      (p.holes || []).forEach(h => { const ph = new THREE.Path(); ph.absarc(h.u, h.v, h.d / 20, 0, Math.PI * 2, true); sh.holes.push(ph); });
+      const t = res ? res.t : 1.8;
+      mesh = withEdges(new THREE.ExtrudeGeometry(sh, { depth: t, bevelEnabled: false, curveSegments: 28 }), m);
+      if (p.axis === 'x') { mesh.rotation.y = -Math.PI / 2; mesh.position.set(p.off + t, p.vOff, p.uOff); }
+      else mesh.position.set(p.uOff, p.vOff, p.off);
+    } else if (p.kind === 'cyl') {
+      mesh = withEdges(new THREE.CylinderGeometry(p.r, p.r, p.len, 20), m);
+      mesh.rotation.z = Math.PI / 2; mesh.position.set(p.pos[0] + p.len / 2, p.pos[1], p.pos[2]);
+    }
+    if (mesh) g.add(mesh);
+  });
+  return g;
+}
+function labelSprite(text, s) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 112;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.strokeStyle = '#111111'; x.lineWidth = 5;
+  const r = 22; x.beginPath(); x.moveTo(r, 4); x.arcTo(316, 4, 316, 108, r); x.arcTo(316, 108, 4, 108, r); x.arcTo(4, 108, 4, 4, r); x.arcTo(4, 4, 316, 4, r); x.closePath(); x.fill(); x.stroke();
+  x.fillStyle = '#111111'; x.font = 'bold 60px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 160, 60);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(s * 2.86, s, 1); sp.renderOrder = 999; return sp;
+}
+function dimGroup(bb) {
+  const g = new THREE.Group(), size = bb.getSize(new THREE.Vector3()), md = Math.max(size.x, size.y, size.z), off = md * 0.09, s = md * 0.065;
+  const lm = new THREE.LineBasicMaterial({ color: 0x111111 });
+  const line = (a, b) => g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), lm));
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), tk = md * 0.02;
+  const dim = (a, b, ea, eb, tick, label) => {
+    line(a, b); line(ea, a); line(eb, b);
+    line(a.clone().sub(tick), a.clone().add(tick)); line(b.clone().sub(tick), b.clone().add(tick));
+    const sp = labelSprite(label, s); sp.position.copy(a.clone().add(b).multiplyScalar(0.5)); g.add(sp);
+  };
+  const { min: n, max: x } = bb;
+  dim(V(n.x, n.y, x.z + off), V(x.x, n.y, x.z + off), V(n.x, n.y, x.z), V(x.x, n.y, x.z), V(tk, tk, tk), fmt(size.x) + ' cm');
+  dim(V(n.x - off, n.y, x.z), V(n.x - off, x.y, x.z), V(n.x, n.y, x.z), V(n.x, x.y, x.z), V(tk, -tk, tk), fmt(size.y) + ' cm');
+  dim(V(x.x + off, n.y, n.z), V(x.x + off, n.y, x.z), V(x.x, n.y, n.z), V(x.x, n.y, x.z), V(tk, tk, -tk), fmt(size.z) + ' cm');
+  return g;
+}
+function fullBox() { const g = buildModel(res.parts, 0, false), bb = new THREE.Box3().setFromObject(g); disposeObj(g); return bb; }
+function fitCamera(cam, ctl, bb) {
+  const c = bb.getCenter(new THREE.Vector3()), r = bb.getSize(new THREE.Vector3()).length() / 2 * 1.32;
+  const dir = new THREE.Vector3(1.05, 0.8, 1.55).normalize();
+  const fov = cam.fov * Math.PI / 180, dist = r / Math.sin(Math.min(fov, fov * cam.aspect) / 2);
+  cam.position.copy(c).add(dir.multiplyScalar(dist)); cam.near = dist / 100; cam.far = dist * 10; cam.updateProjectionMatrix();
+  if (ctl) { ctl.target.copy(c); ctl.update(); } else cam.lookAt(c);
+}
+function disposeObj(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material) { if (c.material.map) c.material.map.dispose(); if (c.material !== edgeMat) c.material.dispose(); } }); }
+function render3D(refit) {
+  if (model) { scene.remove(model); disposeObj(model); }
+  model = new THREE.Group();
+  const bb = fullBox();
+  model.add(buildModel(res.parts, step, true));
+  model.add(dimGroup(bb));
+  scene.add(model);
+  if (refit) fitCamera(camera, controls, bb);
+}
+$('#btnReset').addEventListener('click', () => fitCamera(camera, controls, fullBox()));
+
+/* ---------- passos ---------- */
+function partsOfStep(n) { const c = {}; res.parts.filter(p => p.step === n).forEach(p => c[p.name] = (c[p.name] || 0) + 1); return Object.entries(c).map(([k, v]) => v + '× ' + k).join(' · '); }
+function renderStep() {
+  $('#stDots').innerHTML = `<button class="stepdot ${step === 0 ? 'on' : ''}" data-s="0" title="Vista completa" style="width:auto;padding:0 .7rem">Tudo</button>` +
+    [1, 2, 3, 4, 5].map(i => `<button class="stepdot ${step === i ? 'on' : step > i ? 'done' : ''}" data-s="${i}">${i}</button>`).join('');
+  $('#stDots').querySelectorAll('button').forEach(b => b.onclick = () => { step = +b.dataset.s; render3D(false); renderStep(); });
+  if (step === 0) {
+    $('#stTitle').textContent = 'Vista completa — ' + cur.nome;
+    $('#stText').textContent = 'Use ◀ ▶ para ver a montagem peça por peça (Passo 1 a 5). Arraste para girar, pinça/scroll para zoom.';
+    $('#stParts').textContent = res.flat.length + ' peças no total';
+  } else {
+    $('#stTitle').textContent = 'Passo ' + step + ' de 5';
+    $('#stText').textContent = cur.steps[step - 1];
+    const ps = partsOfStep(step);
+    $('#stParts').textContent = ps ? 'Peças deste passo (destacadas em laranja): ' + ps : 'Sem peças novas neste passo — ferragens, ajustes e conferência.';
+  }
+}
+$('#stPrev').onclick = () => { step = step <= 0 ? 5 : step - 1; render3D(false); renderStep(); };
+$('#stNext').onclick = () => { step = step >= 5 ? 0 : step + 1; render3D(false); renderStep(); };
+
+/* ---------- captura offscreen p/ PDF ---------- */
+let offR = null;
+function capture(st, W, H) {
+  if (!offR) { offR = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); offR.setClearColor(0xffffff, 1); }
+  offR.setPixelRatio(1); offR.setSize(W, H, false);
+  const sc = new THREE.Scene(); addLights(sc);
+  const bb = fullBox(), grp = new THREE.Group();
+  grp.add(buildModel(res.parts, st, true)); grp.add(dimGroup(bb)); sc.add(grp);
+  const cam = new THREE.PerspectiveCamera(35, W / H, 1, 10000); fitCamera(cam, null, bb);
+  offR.render(sc, cam);
+  const url = offR.domElement.toDataURL('image/jpeg', 0.92);
+  disposeObj(grp); return url;
+}
+
+/* ---------- PDF ---------- */
+$('#btnPdf').addEventListener('click', async () => {
+  if (!window.jspdf) { toast('jsPDF não carregou — verifique a ligação à internet.'); return; }
+  toast('A gerar o manual PDF…'); await new Promise(r => setTimeout(r, 50));
+  try {
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const PW = 210, PH = 297, M = 12, OR = [249, 115, 22];
+    const footer = () => {
+      const n = doc.getNumberOfPages();
+      for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(150); doc.text('CorteFácil PRO · by Vanthrabit', M, PH - 6); doc.text(i + ' / ' + n, PW - M, PH - 6, { align: 'right' }); }
+    };
+    const header = (title, sub) => {
+      doc.setFillColor(9, 9, 11); doc.rect(0, 0, PW, 22, 'F');
+      doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('CORTEFÁCIL', M, 11);
+      doc.setTextColor(...OR); doc.text('PRO', M + doc.getTextWidth('CORTEFÁCIL '), 11);
+      doc.setTextColor(170); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Marcenaria Paramétrica, 3D & CNC', M, 16.5);
+      doc.setTextColor(255); doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(title, PW - M, 11, { align: 'right' });
+      if (sub) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(170); doc.text(sub, PW - M, 16.5, { align: 'right' }); }
+      doc.setTextColor(20); return 30;
+    };
+    const v = res.v, dims = (v.L != null ? 'L ' + fmt(v.L) : '') + (v.L2 != null ? ' × ' + fmt(v.L2) : '') + ' × A ' + fmt(v.A) + (v.P != null && cur.f.includes('P') ? ' × P ' + fmt(v.P) : '') + ' cm · chapa ' + v.esp + ' mm';
+    let y = header(cur.nome, dims);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Plano de Corte', M, y); y += 5;
+    const cols = [[M, '#'], [M + 9, 'Peça'], [M + 104, 'Qtd'], [M + 122, 'Compr. mm'], [M + 145, 'Larg. mm'], [M + 165, 'Esp.'], [M + 186, 'Fita m']];
+    const thead = () => { doc.setFillColor(240, 240, 242); doc.rect(M - 1, y - 4, PW - 2 * M + 2, 6.5, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(60);
+      cols.forEach(([x, t], i) => doc.text(t, i >= 2 ? x : x, y, i >= 2 ? { align: 'right' } : undefined)); y += 6; doc.setFont('helvetica', 'normal'); doc.setTextColor(20); };
+    // alinhamento à direita: usar x final da coluna
+    cols[2][0] = M + 112; cols[3][0] = M + 137; cols[4][0] = M + 158; cols[5][0] = M + 172; cols[6][0] = M + 186;
+    thead();
+    res.groups.forEach((g, i) => {
+      const name = doc.splitTextToSize(g.name + (g.shaped ? ' (contorno CNC)' : '') + (g.holes ? ' · ' + g.holes + ' furos' : ''), 92);
+      const rh = Math.max(6, name.length * 3.8 + 2);
+      if (y + rh > PH - 16) { doc.addPage(); y = header(cur.nome, 'Plano de corte (cont.)'); thead(); }
+      if (i % 2) { doc.setFillColor(250, 250, 251); doc.rect(M - 1, y - 4, PW - 2 * M + 2, rh, 'F'); }
+      doc.setFontSize(8.5); doc.setTextColor(120); doc.text(g.id, M, y); doc.setTextColor(20);
+      doc.text(name, M + 9, y);
+      doc.setFont('helvetica', 'bold'); doc.text(String(g.qty), cols[2][0], y, { align: 'right' }); doc.setFont('helvetica', 'normal');
+      doc.text(fmt(g.L), cols[3][0], y, { align: 'right' }); doc.text(fmt(g.W), cols[4][0], y, { align: 'right' });
+      doc.text(String(g.esp), cols[5][0], y, { align: 'right' }); doc.text(fmtF(g.fita, 2), cols[6][0], y, { align: 'right' });
+      y += rh;
+    });
+    const s = res.sum, dx = makeDXF(res.flat, { esp: v.esp, nome: cur.nome });
+    const boxes = [['Área líquida', fmtF(s.area, 2) + ' m²'], ['Área +15% perda', fmtF(s.areaP, 2) + ' m²'], ['Chapas 2,75×1,85', s.chapas + ' (DXF: ' + dx.sheets + ')'], ['Fita de borda', fmtF(s.fita, 1) + ' m']];
+    if (y + 20 > PH - 16) { doc.addPage(); y = header(cur.nome, ''); }
+    y += 2; const bw = (PW - 2 * M - 9) / 4;
+    boxes.forEach(([k, val], i) => {
+      const x = M + i * (bw + 3); doc.setDrawColor(...OR); doc.setLineWidth(0.4); doc.roundedRect(x, y, bw, 14, 2, 2, 'S');
+      doc.setFontSize(7); doc.setTextColor(110); doc.text(k, x + 3, y + 5); doc.setFontSize(10.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(20); doc.text(val, x + 3, y + 11); doc.setFont('helvetica', 'normal');
+    });
+    y += 21;
+    const hwRows = s.hw;
+    if (y + 14 > PH - 16) { doc.addPage(); y = header(cur.nome, ''); }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text('Lista de Ferragens', M, y); y += 6;
+    hwRows.forEach(h => {
+      const obs = doc.splitTextToSize(h.obs || '', 62), rh = Math.max(5.5, obs.length * 3.6 + 2);
+      if (y + rh > PH - 16) { doc.addPage(); y = header(cur.nome, 'Ferragens (cont.)'); }
+      doc.setFontSize(8.5); doc.setFont('helvetica', 'bold'); doc.text(String(h.qty) + '×', M + 10, y, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.text(h.item, M + 13, y); doc.setTextColor(110); doc.setFontSize(7.5); doc.text(obs, M + 124, y); doc.setTextColor(20);
+      y += rh;
+    });
+    const notes = res.notes.concat(['Medidas de corte já descontam a espessura da chapa. Peças com contorno: medida = retângulo envolvente.']);
+    y += 2; doc.setFontSize(7.5); doc.setTextColor(100);
+    notes.forEach(n => { const l = doc.splitTextToSize('• ' + n, PW - 2 * M); if (y + l.length * 3.4 > PH - 16) { doc.addPage(); y = header(cur.nome, ''); doc.setFontSize(7.5); doc.setTextColor(100); } doc.text(l, M, y); y += l.length * 3.4 + 1; });
+    doc.setTextColor(20);
+    // páginas dos passos (1 por A4)
+    for (let i = 1; i <= 5; i++) {
+      doc.addPage(); y = header(cur.nome, 'Manual de montagem');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(...OR); doc.text('Passo ' + i + ' de 5', M, y + 2); doc.setTextColor(20);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5);
+      const tl = doc.splitTextToSize(cur.steps[i - 1], PW - 2 * M); doc.text(tl, M, y + 10); y += 10 + tl.length * 5;
+      const img = capture(i, 1600, 1400), iw = PW - 2 * M, ih = iw * 1400 / 1600;
+      doc.setDrawColor(220); doc.setLineWidth(0.3); doc.rect(M, y, iw, ih); doc.addImage(img, 'JPEG', M, y, iw, ih); y += ih + 6;
+      const ps = partsOfStep(i);
+      doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.text('Peças deste passo (em laranja):', M, y); doc.setFont('helvetica', 'normal');
+      const pl = doc.splitTextToSize(ps || 'Sem peças novas — ferragens, ajustes e conferência final.', PW - 2 * M); doc.text(pl.slice(0, 6), M, y + 5);
+    }
+    footer();
+    doc.save('CorteFacilPRO_' + cur.id + '_manual.pdf');
+    toast('Manual PDF gerado ✔');
+  } catch (e) { console.error(e); toast('Erro ao gerar PDF: ' + e.message); }
+});
+
+/* ---------- DXF ---------- */
+$('#btnDxf').addEventListener('click', () => {
+  if (!res) return;
+  const dx = makeDXF(res.flat, { esp: res.v.esp, nome: cur.nome });
+  const blob = new Blob([dx.text], { type: 'application/dxf' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'CorteFacilPRO_' + cur.id + '_' + res.v.esp + 'mm.dxf';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('DXF exportado: ' + res.flat.length + ' peças em ' + dx.sheets + ' chapa(s)' + (dx.over ? ' · ⚠ ' + dx.over + ' maior(es) que a chapa' : ''));
+});
+
+/* ---------- arranque ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+  if (!window.THREE) { document.getElementById('viewer').innerHTML = '<p style="color:#111;padding:1rem">Não foi possível carregar o Three.js (sem internet?).</p>'; }
+  else initThree();
+  fillSelect('');
+});
+</script>
+</body>
+</html>
