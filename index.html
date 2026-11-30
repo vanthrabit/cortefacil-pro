@@ -177,8 +177,8 @@ function transTf(dx, dy, dz) { return { box(pos, size, hf) { return { pos: [pos[
 
 /* ---------- construtor de peças ---------- */
 function mk(t) {
-  const k = { t, parts: [], hwList: [], notes: [], warn: [], tf: null, T: null, tips: {} };
-  k.tip = (step, txt) => { (k.tips[step] = k.tips[step] || []).push(txt); };
+  const k = { t, parts: [], hwList: [], notes: [], warn: [], tf: null, T: null, tips: {}, tipList: [] };
+  k.tip = (at, txt) => k.tipList.push({ at, txt });
   k.box = (name, step, x, y, z, sx, sy, sz, o) => {
     o = o || {};
     if (sx <= 0.05 || sy <= 0.05 || sz <= 0.05) return;
@@ -220,7 +220,8 @@ function mk(t) {
     if (!qty) return;
     let e = k.hwList.find(h => h.item === item);
     if (e) e.qty += qty; else { e = { item, qty, obs: obs || '', steps: {}, kind: kind || '' }; k.hwList.push(e); }
-    if (step) e.steps[step] = (e.steps[step] || 0) + qty;
+    if (step instanceof RegExp) (e.pend = e.pend || []).push({ re: step, q: qty });
+    else if (step) e.steps[step] = (e.steps[step] || 0) + qty;
   };
   return k;
 }
@@ -240,9 +241,9 @@ function doors(k, n, x0, x1, y0, y1, z, step, inset, hingeRight) {
     for (let j = 0; j < nd; j++) hf.push({ a, b: 100 + j * (h * 10 - 200) / (nd - 1), d: 35 });
     k.box(inset ? 'Porta (embutida)' : 'Porta de abrir', step, x0 + g + i * (w + g), y0 + g, z, w, h, t, { fb: [2, 2], hf });
   }
-  k.hw('Dobradiças caneco 35 mm', n * nd, inset ? 'curva (porta embutida)' : 'reta (porta sobreposta)', step, 'dob');
-  k.hw('Puxadores', n, '', step);
-  k.tip(step, 'Portas: furo do caneco Ø35 mm a 22,5 mm da borda (já no DXF), ' + nd + ' dobradiças por porta. Regule a folga de 3 mm pelos parafusos de ajuste da dobradiça.');
+  k.hw('Dobradiças caneco 35 mm', n * nd, inset ? 'curva (porta embutida)' : 'reta (porta sobreposta)', /^Porta/, 'dob');
+  k.hw('Puxadores', n, '', /^Porta/);
+  k.tip(/^Porta/, 'Portas: furo do caneco Ø35 mm a 22,5 mm da borda (já no DXF), ' + nd + ' dobradiças por porta. Regule a folga de 3 mm pelos parafusos de ajuste da dobradiça.');
 }
 // Gavetas genéricas: caixa com 2,5 cm a menos na largura (corrediças telescópicas)
 const CORR = [60, 55, 50, 45, 40, 35, 30, 25];
@@ -272,10 +273,10 @@ function drawersG(k, n, o) {
     marks.push(nfmt(yb - yInMin));
   }
   const model = corrModel(Wb, Pd);
-  k.hw('Corrediças telescópicas ' + Pd + ' cm — ' + model + ' (pares)', n, 'cabe na profundidade útil de ' + nfmt(avail) + ' cm', sBox, 'corr');
-  k.hw('Puxadores', n, '', sFront);
-  k.tip(sBox, 'Trilhos das gavetas: marque com esquadro a base de cada corrediça a ' + marks.join(' / ') + ' cm acima da base interna, recuada 2 mm da borda frontal. Caixa da gaveta = vão - ' + nfmt(2.5 + extra) + ' cm (' + nfmt(Wi) + ' para ' + nfmt(Wb) + ' cm).');
-  k.tip(sFront, 'Frentes de gaveta: fixe por dentro da caixa com 4 parafusos 4,0×30 mm, usando calços de 3 mm para manter a folga entre frentes.');
+  k.hw('Corrediças telescópicas ' + Pd + ' cm — ' + model + ' (pares)', n, 'cabe na profundidade útil de ' + nfmt(avail) + ' cm', /Lateral de gaveta/, 'corr');
+  k.hw('Puxadores', n, '', /Frente de gaveta/);
+  k.tip(/Lateral de gaveta/, 'Trilhos das gavetas: marque com esquadro a base de cada corrediça a ' + marks.join(' / ') + ' cm acima da base interna, recuada 2 mm da borda frontal. Caixa da gaveta = vão - ' + nfmt(2.5 + extra) + ' cm (' + nfmt(Wi) + ' para ' + nfmt(Wb) + ' cm).');
+  k.tip(/Frente de gaveta/, 'Frentes de gaveta: fixe por dentro da caixa com 4 parafusos 4,0×30 mm, usando calços de 3 mm para manter a folga entre frentes.');
   k.notes.push('Gavetas: caixa ' + nfmt(2.5 + extra) + ' cm mais estreita que o vão (' + nfmt(Wi) + ' para ' + nfmt(Wb) + ' cm). Corrediça comercial de ' + Pd + ' cm (' + model + ').');
 }
 function peg(Wc, Hc) { const hf = []; for (let a = 40; a <= Wc * 10 - 40; a += 50) for (let b = 50; b <= Hc * 10 - 50; b += 50) hf.push({ a, b, d: 6 }); return hf; }
@@ -368,9 +369,9 @@ function layout(k, env, o) {
       const w = span / 2 + 2, h = H - 1.2;
       k.box('Porta de correr', 5, xs, env.y0 + 0.6, env.z1 - 0.5 - t, w, h, t, { fb: [2, 2] });
       k.box('Porta de correr', 5, xe - w, env.y0 + 0.6, env.z1 - 0.9 - 2 * t, w, h, t, { fb: [2, 2] });
-      k.hw('Kit de trilhos p/ porta de correr (sup.+inf.)', 1, nfmt(span) + ' cm de vão', 5);
-      k.hw('Puxadores embutidos (concha)', 2, '', 5);
-      k.tip(5, 'Portas de correr: fixe os trilhos superior e inferior alinhados a prumo; monte primeiro a porta de trás e depois a da frente.');
+      k.hw('Kit de trilhos p/ porta de correr (sup.+inf.)', 1, nfmt(span) + ' cm de vão', /Porta de correr/);
+      k.hw('Puxadores embutidos (concha)', 2, '', /Porta de correr/);
+      k.tip(/Porta de correr/, 'Portas de correr: fixe os trilhos superior e inferior alinhados a prumo; monte primeiro a porta de trás e depois a da frente.');
     }
   }
 }
@@ -681,9 +682,9 @@ function genRoupeiro(k, v) {
     k.cyl('Varão (cabideiro)', 4, xs[i], yM - 6, env.z0 + (D - inset) / 2, ws[i], 1.25);
     lens.push(nfmt(ws[i]));
   });
-  k.hw('Tubo varão Ø25 mm (cabideiro)', lens.length, lens.join(' + ') + ' cm', 4);
-  k.hw('Suportes de varão (flanges)', lens.length * 2, '2 por varão · parafuso 3,5×14 mm', 4);
-  k.tip(4, 'Varão: eixo a ' + nfmt(yM - 6) + ' cm do chão (6 cm abaixo do maleiro), centrado na profundidade útil. Maleiro a ' + nfmt(yM) + ' cm do chão.');
+  k.hw('Tubo varão Ø25 mm (cabideiro)', lens.length, lens.join(' + ') + ' cm', /^Varão/);
+  k.hw('Suportes de varão (flanges)', lens.length * 2, '2 por varão · parafuso 3,5×14 mm', /^Varão/);
+  k.tip(/^Varão/, 'Varão: eixo a ' + nfmt(yM - 6) + ' cm do chão (6 cm abaixo do maleiro), centrado na profundidade útil. Maleiro a ' + nfmt(yM) + ' cm do chão.');
   let y0c = env.y0;
   if (gav > 0) {
     const hG = gav * 18, zFace = env.z1 - inset - t - 1.8;
@@ -699,9 +700,9 @@ function genRoupeiro(k, v) {
   else {
     const ov = 3, w = (W + (np - 1) * ov) / np;
     for (let j = 0; j < np; j++) k.box('Porta de correr', 5, env.x0 + j * (w - ov), env.y0 + 0.6, j % 2 ? env.z1 - 0.9 - 2 * t : env.z1 - 0.5 - t, w, H - 1.2, t, { fb: [2, 2] });
-    k.hw('Kit de trilhos p/ porta de correr (sup.+inf.)', 1, nfmt(W) + ' cm · ' + np + ' portas', 5);
-    k.hw('Puxadores embutidos (concha)', np, '', 5);
-    k.tip(5, 'Portas de correr: trilhos alinhados a prumo; portas alternadas no trilho da frente e de trás, com 3 cm de sobreposição.');
+    k.hw('Kit de trilhos p/ porta de correr (sup.+inf.)', 1, nfmt(W) + ' cm · ' + np + ' portas', /Porta de correr/);
+    k.hw('Puxadores embutidos (concha)', np, '', /Porta de correr/);
+    k.tip(/Porta de correr/, 'Portas de correr: trilhos alinhados a prumo; portas alternadas no trilho da frente e de trás, com 3 cm de sobreposição.');
   }
   k.hw('Kit de fixação à parede (anti-tombamento)', 1, '', 5);
 }
@@ -724,15 +725,15 @@ function genTV(k, v) {
     else { fundo.hf.push({ a: (cx(i) + colW / 2 - t) * 10, b: 80, d: 60 }); nN++; }
   }
   k.tf = null;
-  if (nN) k.tip(2, 'Nichos abertos: furo passa-cabos Ø60 mm no fundo de cada nicho (já no DXF), a 8 cm da base — passe os cabos antes de encostar à parede.');
+  if (nN) k.tip(/^Fundo$/, 'Nichos abertos: furo passa-cabos Ø60 mm no fundo de cada nicho (já no DXF), a 8 cm da base — passe os cabos antes de encostar à parede.');
   if (!metal) {
     for (const sx of [0, 1]) for (const sz of [0, 1]) {
       const x0 = sx ? L - 5 - 2 * t : 5, z0 = sz ? P - 11 : 5;
       k.box('Pé (camada A)', 4, x0, 0, z0, t, hPe, 6, { fb: [1, 1] });
       k.box('Pé (camada B)', 4, x0 + t, 0, z0, t, hPe, 6, { fb: [1, 1] });
     }
-    k.hw('Sapatas de feltro / niveladoras', 4, '', 4);
-    k.tip(4, 'Pés: cole as duas camadas de cada pé, vire o móvel de barriga para cima sobre uma manta e fixe os pés a 5 cm das bordas.');
+    k.hw('Sapatas de feltro / niveladoras', 4, '', /^Pé/);
+    k.tip(/^Pé/, 'Pés: cole as duas camadas de cada pé, vire o móvel de barriga para cima sobre uma manta e fixe os pés a 5 cm das bordas.');
   } else {
     const a = k.T.A, b = k.T.B;
     [[3, 3], [L - 3 - a, 3], [3, P - 3 - b], [L - 3 - a, P - 3 - b]].forEach(([x, z]) => k.tube('Pé', 4, x, 0, z, a, hPe - a, b, '90°'));
@@ -741,16 +742,16 @@ function genTV(k, v) {
     k.tube('Quadro de apoio (lateral)', 4, 3, hPe - a, 3, b, a, P - 6, '45°');
     k.tube('Quadro de apoio (lateral)', 4, L - 3 - b, hPe - a, 3, b, a, P - 6, '45°');
     const base = k.parts.find(p => p.name === 'Base'); if (base) base.met = true;
-    k.hw('Ponteiras plásticas para os pés', 4, '', 4);
+    k.hw('Ponteiras plásticas para os pés', 4, '', /^Pé/);
   }
   if (v.painelTV) {
     const hp = v.hPainel, yp = A + 8;
     k.box('Painel de TV (parede)', 5, 0, yp, 0, L, hp, t, { fb: [2, 2], hf: [{ a: L * 5, b: hp * 10 * 0.55, d: 60 }, { a: L * 5, b: 80, d: 60 }] });
     k.box('Ripa de fixação (parede)', 5, 10, yp + 15, -t, L - 20, 8, t, { fb: [0, 0] });
     k.box('Ripa de fixação (parede)', 5, 10, yp + hp - 25, -t, L - 20, 8, t, { fb: [0, 0] });
-    k.hw('Parafusos 5×60 mm + buchas S8 (parede)', 6, 'ripas do painel', 5);
-    k.hw('Suporte de TV VESA (conforme o modelo da TV)', 1, '', 5);
-    k.tip(5, 'Painel de TV: fixe primeiro as ripas na parede com nível (8 cm acima do tampo), depois aparafuse o painel às ripas por trás. Passa-cabos Ø60 mm no centro da TV e junto ao tampo.');
+    k.hw('Parafusos 5×60 mm + buchas S8 (parede)', 6, 'ripas do painel', /Painel de TV/);
+    k.hw('Suporte de TV VESA (conforme o modelo da TV)', 1, '', /Painel de TV/);
+    k.tip(/Painel de TV/, 'Painel de TV: fixe primeiro as ripas na parede com nível (8 cm acima do tampo), depois aparafuse o painel às ripas por trás. Passa-cabos Ø60 mm no centro da TV e junto ao tampo.');
   }
 }
 
@@ -770,9 +771,9 @@ function genCadeira(k, v) {
   k.prof('Encosto com espigas', 4, tenonPoly(0, L, t, yE - 5, yE + 5, [[yE, 6]]), 'z', zE - t / 2, { fbPer: true });
   k.prof('Lateral perfilada (direita)', 5, side, 'x', L - t, { holes: mort, fbPer: true });
   k.notes.push('Encaixes tipo quebra-cabeça: espigas com a espessura exata da chapa (' + nfmt(t * 10) + ' mm) e cavidades com +0,2 mm de folga total. Assento a ' + nfmt(yS0 + t) + ' cm do chão.');
-  k.tip(1, 'Deite a lateral esquerda com as cavidades para cima. Lixe levemente (grão 120) as arestas das cavidades.');
-  k.tip(5, 'Encaixe a lateral direita por cima de todas as espigas ao mesmo tempo, batendo com martelo de borracha alternadamente nos cantos.');
-  k.hw('Lixa grão 120 (ajuste das espigas)', 1, '', 1);
+  k.tip(/esquerda/, 'Deite a lateral esquerda com as cavidades para cima. Lixe levemente (grão 120) as arestas das cavidades.');
+  k.tip(/direita/, 'Encaixe a lateral direita por cima de todas as espigas ao mesmo tempo, batendo com martelo de borracha alternadamente nos cantos.');
+  k.hw('Lixa grão 120 (ajuste das espigas)', 1, '', /esquerda/);
 }
 
 /* ---------- Banqueta / Banco Reforçado ---------- */
@@ -820,7 +821,7 @@ function genCaixa(k, v) {
   const cw = (Lx - (nc - 1) * t) / nc, cz = (Pz - (nl - 1) * t) / nl;
   for (let i = 1; i < nc; i++) k.box('Divisória transversal', 4, t + i * cw + (i - 1) * t, t, t, t, hd, Pz, { fb: [1, 0] });
   for (let j = 1; j < nl; j++) for (let i = 0; i < nc; i++) k.box('Divisória longitudinal', 4, t + i * (cw + t), t, t + j * cz + (j - 1) * t, cw, hd, t, { fb: [1, 0] });
-  if (nc > 1 || nl > 1) k.tip(4, 'Grelha: monte primeiro as divisórias transversais (de frente a trás) e depois encaixe as longitudinais entre elas, 2 cm abaixo da borda.');
+  if (nc > 1 || nl > 1) k.tip(/^Divisória/, 'Grelha: monte primeiro as divisórias transversais (de frente a trás) e depois encaixe as longitudinais entre elas, 2 cm abaixo da borda.');
   k.notes.push('Pegas ovais ' + nfmt(ow) + ' × ' + nfmt(oh) + ' cm nos topos (camada FUROS do DXF).');
   k.hw('Pés de feltro adesivos', 4, '', 5);
 }
@@ -849,9 +850,9 @@ function fingerBox(k, v, bau) {
   k.notes.push('Dentes de ' + nfmt(fw * 10) + ' mm (cerca de 3× a espessura), profundidade = espessura (' + nfmt(t * 10) + ' mm). Na CNC use fresa de até 6 mm e faça "dog-bone" nos cantos internos se a fresa deixar raio.');
   if (bau) {
     k.box('Tampa do baú', 5, 0, H, 0, L, t, P, { fb: [2, 2] });
-    k.hw('Dobradiças de baú', 2, '', 5, 'dob');
-    k.hw('Compasso / limitador de tampa', 1, '', 5);
-    k.tip(5, 'Tampa: alinhe à traseira, fixe as 2 dobradiças a 8 cm de cada ponta e o compasso no topo para a tampa não cair.');
+    k.hw('Dobradiças de baú', 2, '', /Tampa do baú/, 'dob');
+    k.hw('Compasso / limitador de tampa', 1, '', /Tampa do baú/);
+    k.tip(/Tampa do baú/, 'Tampa: alinhe à traseira, fixe as 2 dobradiças a 8 cm de cada ponta e o compasso no topo para a tampa não cair.');
   }
 }
 
@@ -889,14 +890,17 @@ const PROJ = [
     lim: { col: [1, 4], prat: [0, 8], gav: [0, 8], A: [100, 260] }, steps: stepsCab, gen(k, v) { genCab(k, v, true); } },
   { id: 'bartop', grp: 1, nome: 'Bartop Arcade', desc: 'Laterais em perfil de fliperama, painel de comandos inclinado com furos Ø28/Ø30 mm, suporte de monitor, marquise e tampa traseira.',
     d: { L: 60, A: 72, P: 55, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    titles: ['Laterais e Base', 'Painel Frontal', 'Painel de Comandos', 'Monitor e Marquise', 'Fechamento e Tampa Traseira'],
     steps: ['Fixe as duas laterais em perfil à base.', 'Instale o painel frontal inferior.', 'Monte o painel de comandos inclinado (já furado para joysticks e botões).', 'Instale o suporte inclinado do monitor e a moldura da marquise.', 'Feche com a marquise, o tampo superior e a tampa traseira.'],
     gen(k, v) { arcade(k, v, false); } },
   { id: 'arcade', grp: 1, nome: 'Arcade Full Size', desc: 'Versão alta completa com armário inferior com porta embutida, prateleira interna, painel de comandos e marquise.',
     d: { L: 70, A: 175, P: 75, esp: 18 }, f: ['L', 'A', 'P', 'esp'],
+    titles: ['Laterais e Base', 'Travessa e Prateleira Interna', 'Painel de Comandos', 'Monitor e Marquise', 'Tampo, Tampa Traseira e Porta'],
     steps: ['Fixe as duas laterais em perfil à base.', 'Instale a travessa frontal e a prateleira interna do armário.', 'Monte o painel de comandos inclinado (furado).', 'Instale suporte do monitor, moldura e marquise.', 'Feche com tampo, tampa traseira e a porta do armário inferior.'],
     gen(k, v) { arcade(k, v, true); } },
   { id: 'rack', grp: 1, nome: 'Rack de Som', desc: 'Torre móvel com base reforçada (dupla) sobre rodízios e prateleiras para amplificadores, fontes e baterias.',
     d: { L: 55, A: 110, P: 50, esp: 18, prat: 3 }, f: ['L', 'A', 'P', 'esp', 'prat'], lim: { prat: [1, 5] },
+    titles: ['Base e Laterais', 'Reforço da Base', 'Prateleiras', 'Fundo e Passa-cabos', 'Tampo e Rodízios'],
     steps: ['Fixe a base inferior às duas laterais.', 'Coloque o reforço da base (base dupla).', 'Instale as prateleiras.', 'Feche o fundo (com passagens de cabos).', 'Fixe o tampo e instale os rodízios.'],
     gen(k, v) {
       const t = k.t, { L, A, P } = v, Wi = L - 2 * t;
@@ -1090,6 +1094,135 @@ function summary(flat, hwList, tl, parts, t, cnc) {
   return { area, areaP, chapas, fita, hw, screws: sc };
 }
 
+
+/* ---------- plano de passos 100% dinâmico (títulos e textos a partir das peças reais) ---------- */
+const isTube = p => p.kind === 'tube' || p.kind === 'tubeD';
+function catOf(p) {
+  const n = p.name;
+  if (p.handle) return 'handle';
+  if (isTube(p)) return /Montante do pórtico|Viga do pórtico|Braço da prateleira|apoio da prateleira/.test(n) ? 'extra' : 'metal';
+  if (p.led || p.kind === 'cyl' || /^Montante traseiro|^Viga do pórtico|^Prateleira elevada|^Painel traseiro organizador|^Painel de TV|^Ripa de fixação|^Tampa do baú/.test(n)) return 'extra';
+  if (p.front || /^Porta/.test(n)) return 'front';
+  if (/^Tampo|^Assento/.test(n)) return 'top';
+  if (p.int || /^Prateleira|^Maleiro|^Divisória horizontal|^Divisória longitudinal|^Travessa inferior|^Travessa estrutural/.test(n)) return 'shelf';
+  if (/^Pé|^Base|^Rodapé|^Reforço da base|^Fundo \(base\)/.test(n) && !/do gaveteiro/.test(n)) return 'base';
+  return 'side';
+}
+const joinPt = a => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+function listParts(arr) {
+  const c = {}; arr.forEach(p => { c[p.name] = (c[p.name] || 0) + 1; });
+  return joinPt(Object.entries(c).map(([n, q]) => q + '× ' + n));
+}
+function planSteps(def, v, parts, k) {
+  const full = [false, false, false, false, false], titles = [], texts = [];
+  const inS = i => parts.filter(p => p.step === i && !p.handle);
+  const has = (arr, re) => arr.some(p => re.test(p.name));
+  const cnt = (arr, re) => arr.filter(p => re.test(p.name)).length;
+  if (def.titles) {                       // projetos especiais: sequência própria já validada
+    for (let i = 1; i <= 5; i++) { titles.push(def.titles[i - 1]); texts.push(def.steps[i - 1]); if (!inS(i).length) full[i - 1] = true; }
+    return { titles, texts, full };
+  }
+  if (def.cnc) {
+    const map = {
+      cadeira: n => /esquerda/.test(n) ? 1 : /Travessa/.test(n) ? 2 : /Assento|Encosto/.test(n) ? 3 : /direita/.test(n) ? 4 : 5,
+      finger: n => /^Fundo/.test(n) ? 1 : /^Frente|^Traseira/.test(n) ? 2 : /^Topo/.test(n) ? 3 : 5,
+      cavalete: n => /Peça A/.test(n) ? 1 : 2
+    };
+    const f = map[def.id] || map.finger;
+    parts.forEach(p => { p.step = f(p.name); });
+    const cav = def.id === 'cavalete', cad = def.id === 'cadeira';
+    titles.push('Preparar Peças', cav ? 'Encaixe em X' : 'Encaixe da Base e Laterais', has(parts, /^Assento/) ? 'Assento / Estrutura' : cav ? 'Estrutura' : 'Estrutura e Topos', cav ? 'Esquadro (sem cola — desmontável)' : 'Colagem e Esquadro', 'Acabamento Final');
+    const S = [1, 2, 3, 4, 5].map(inS);
+    texts.push('Separe as peças pelo plano de corte, lixe as arestas e as cavidades (grão 120) e teste cada encaixe a seco. Comece por: ' + listParts(S[0]) + '.');
+    texts.push(S[1].length ? 'Encaixe ' + listParts(S[1]) + (cad ? ' nas cavidades da lateral esquerda.' : cav ? ' por cima da peça A, ranhura contra ranhura, a 90°.' : ' nos dentes do fundo.') : 'Confira se todas as espigas entram sem forçar; ajuste com lixa se necessário.');
+    texts.push(S[2].length ? 'Encaixe ' + listParts(S[2]) + (cad ? ' pelas espigas.' : ' fechando a estrutura.') : 'Confira se o encaixe ficou a 90° e se não há folgas nem rangidos.');
+    texts.push(cav ? 'Não use cola: o cavalete é desmontável. Confira se as duas peças ficam a 90°, sem folga e apoiadas nas 4 pernas.'
+      : (S[3].length ? 'Encaixe ' + listParts(S[3]) + ' por cima de todas as espigas. ' : '') + 'Passe Cola PVA D3 nas espigas/dentes, aperte com grampos, confira o esquadro (90°) medindo as diagonais e deixe secar 30 min.');
+    const fin = cav ? 'Lixe os cantos e as ranhuras (grão 180) e aplique verniz ou óleo — sem cola, para poder desmontar.' : 'Lixe os cantos e as juntas (grão 180), remova o excesso de cola e aplique verniz ou óleo.';
+    texts.push(S[4].length ? 'Instale ' + listParts(S[4]) + '. Depois ' + fin.charAt(0).toLowerCase() + fin.slice(1) : fin + ' Vista final do móvel completo.');
+    for (let i = 0; i < 5; i++) if (!S[i].length) full[i] = true;
+    return { titles, texts, full };
+  }
+  // móveis gerais: reclassificar cada peça pela sua função real
+  const STEP = { base: 1, metal: 1, side: 2, shelf: 3, top: 4, front: 5, extra: 5 };
+  parts.forEach(p => { if (!p.handle) p.step = STEP[catOf(p)]; });
+  parts.filter(p => p.handle).forEach(p => { p.step = 5; });
+  // move grupos inteiros; nunca esvazia a etapa de origem
+  const move = (from, to, re) => from.forEach(sp => {
+    const c = parts.filter(p => p.step === sp && !p.handle && catOf(p) !== 'base' && re.test(p.name));
+    if (c.length && inS(sp).length - c.length >= 1) c.forEach(p => { p.step = to; });
+  });
+  if (!inS(2).length) move([1], 2, /^Travessa inferior|^Quadro de apoio|^Travessa apoio/);
+  if (!inS(3).length) move([1, 2], 3, /^Saia|^Viga|^Travessa|^Quadro superior|^Quadro do assento|^Quadro da aba|^Chapa de união/);
+  if (!inS(2).length) move([3], 2, /^Travessa estrutural|^Saia|^Viga/);
+  const S = [1, 2, 3, 4, 5].map(inS), metal = parts.some(isTube);
+  const wood = arr => arr.filter(p => !isTube(p));
+  // Passo 1
+  if (S[0].length) {
+    titles.push('Base e Pés / Estrutura Inferior' + (S[0].some(isTube) ? ' (Metalon)' : ''));
+    const tb = S[0].filter(isTube), wd = wood(S[0]);
+    texts.push((tb.length ? 'Corte e solde a estrutura de Metalon ' + tb[0].perfil + ': ' + listParts(tb) + '. Ponteie, confira o esquadro (90°) e as diagonais e só depois solde tudo. ' : '')
+      + (wd.length ? 'Monte em madeira: ' + listParts(wd) + '.' : ''));
+  } else { titles.push('Conferência da Estrutura'); texts.push('Sem peças novas nesta etapa: confira medidas e esquadro antes de começar.'); full[0] = true; }
+  // Passo 2
+  if (S[1].length) {
+    const lb = [];
+    if (has(S[1], /Lateral|^Painel lateral|^Frente \/ trás|^Topo com pega/)) lb.push('Laterais');
+    if (has(S[1], /^Divisória (vertical|\(vão\)|transversal)/) && (v.col > 1 || v.divC > 1 || v.nPortas >= 2 || def.id === 'roupeiro')) lb.push('Divisórias');
+    if (has(S[1], /^Fundo/)) lb.push('Fundo');
+    if (has(S[1], /^Saia|^Viga|^Travessa estrutural/)) lb.push('Saias e Vigas');
+    if (has(S[1], /do gaveteiro/)) lb.push('Caixa do Gaveteiro');
+    if (S[1].some(isTube)) lb.push('Travessas da Estrutura');
+    titles.push(joinPt(lb.slice(0, 4)) || 'Laterais e Estrutura');
+    texts.push('Fixe ' + listParts(S[1]) + '. Confira o esquadro (90°): as duas diagonais têm de dar a mesma medida.');
+  } else { titles.push('Conferência de Esquadro'); texts.push('Sem peças novas nesta etapa: confira o esquadro e aperte os parafusos da estrutura antes de seguir.'); }
+  // Passo 3
+  const nSh = cnt(S[2], /^Prateleira|^Maleiro/), nDr = cnt(S[2], /^Fundo de gaveta/);
+  if (nSh && nDr) titles.push('Prateleiras e Corrediças');
+  else if (nSh) titles.push('Prateleiras');
+  else if (nDr) titles.push('Caixas de Gaveta e Corrediças');
+  else titles.push(S[2].length ? 'Travessas e Reforços Superiores' : 'Conferência de Esquadro');
+  if (S[2].length) {
+    const bits = [];
+    if (nSh) bits.push('Instale ' + nSh + ' prateleira' + (nSh > 1 ? 's' : '') + (has(S[2], /^Maleiro/) ? ' (incluindo o maleiro)' : '') + '.');
+    if (nDr) bits.push('Monte ' + nDr + ' caixa' + (nDr > 1 ? 's' : '') + ' de gaveta e fixe as corrediças telescópicas nas marcas.');
+    const rest = S[2].filter(p => !/^Prateleira|^Maleiro/.test(p.name) && !p.int);
+    if (rest.length) bits.push('Fixe ' + listParts(rest) + '.');
+    texts.push(bits.join(' '));
+  } else texts.push('Sem prateleiras, gavetas ou travessas neste modelo: confira o aperto e o esquadro antes de fixar o tampo.');
+  // Passo 4
+  if (S[3].length) {
+    const asst = has(S[3], /^Assento/), mt = S[3].some(p => p.met);
+    titles.push(asst ? 'Assento' : 'Tampo Superior / Cobertura');
+    texts.push('Fixe ' + listParts(S[3]) + (v.formato === 'ilha' ? ' (avançado 30 cm para os bancos)' : '') + (mt ? ' sobre a estrutura de Metalon, por baixo, com auto-brocantes.' : ' por baixo (cantoneiras e parafusos 4,0×30 mm, sem atravessar a face de cima).'));
+  } else { titles.push('Conferência de Esquadro'); texts.push('Sem tampo nesta etapa: confira esquadro e nível.'); }
+  // Passo 5: só o que realmente existe
+  const lb5 = [], s5 = S[4];
+  if (has(s5, /^Frente de gaveta/)) lb5.push('Frentes de Gaveta');
+  if (has(s5, /^Porta de correr/)) lb5.push('Portas de Correr');
+  if (has(s5, /^Porta(?! de correr)/)) lb5.push('Portas');
+  if (has(s5, /pórtico|^Perfil LED/i)) lb5.push('Pórtico LED');
+  if (has(s5, /^Prateleira elevada/)) lb5.push('Prateleira Elevada');
+  if (has(s5, /^Painel traseiro organizador/)) lb5.push('Painel Organizador');
+  if (has(s5, /^Varão/)) lb5.push('Varão');
+  if (has(s5, /^Painel de TV/)) lb5.push('Painel de TV');
+  if (has(s5, /^Tampa do baú/)) lb5.push('Tampa');
+  if (s5.length) {
+    titles.push(joinPt(lb5.slice(0, 4)) || 'Acabamentos');
+    texts.push('Instale ' + listParts(s5) + '. No fim, regule folgas de 3 mm e confira nível e esquadro.');
+  } else {
+    titles.push('Revisão Final, Esquadro e Acabamento'); full[4] = true;
+    texts.push('Revise o móvel completo: aperte todos os parafusos, aplique os tapa-furos, confira esquadro e nível, lixe as arestas e limpe.');
+  }
+  return { titles, texts, full };
+}
+function resolveAnchors(k) {
+  const at = re => { const p = k.parts.find(q => re.test(q.name)); return p ? p.step : 5; };
+  k.hwList.forEach(h => (h.pend || []).forEach(({ re, q }) => { const sp = at(re); h.steps[sp] = (h.steps[sp] || 0) + q; }));
+  k.tips = {};
+  k.tipList.forEach(({ at: a, txt }) => { const sp = a instanceof RegExp ? at(a) : a; (k.tips[sp] = k.tips[sp] || []).push(txt); });
+}
+
 /* ---------- informação por passo (manual estilo IKEA) ---------- */
 function stepInfo(i, r, k, cnc) {
   const t = r.t, ps = r.parts.filter(p => p.step === i && !p.handle);
@@ -1109,7 +1242,7 @@ function stepInfo(i, r, k, cnc) {
   if (W.some(p => p.met)) tips.push('Madeira no Metalon: fixe por baixo/por dentro com auto-brocante 4,2×32 mm, sem pré-furo no metal.');
   if (!cnc && W.some(p => p.int)) tips.push('Caixas de gaveta: cole e aparafuse as laterais à frente interna e à traseira, aparafuse o fundo por baixo e confira as diagonais da caixa.');
   [...new Set(k.tips[i] || [])].forEach(x => tips.push(x));
-  if (!tips.length) tips.push('Revisão: aperte todos os parafusos, confira folgas de 3 mm, nível e esquadro.');
+  if (!tips.length) tips.push(r.full[i - 1] ? 'Revisão do móvel completo: aperte todos os parafusos, aplique os tapa-furos, confira esquadro (diagonais iguais), nível e folgas.' : 'Confira o esquadro e o aperto antes de seguir.');
   const hw = screwLines(r.sum.screws.st[i] || {}, Math.round(t * 10), false);
   k.hwList.forEach(h => { const q = (h.steps || {})[i]; if (q) hw.push({ item: h.item, qty: q, obs: '' }); });
   if (cnc && W.length) hw.push({ item: 'Cola Branca PVA D3 (nas espigas e cavidades)', qty: 1, obs: '' });
@@ -1232,9 +1365,11 @@ function compute(def, raw) {
   const { v, warn } = sanitize(def, raw), t = v.esp / 10, k = mk(t);
   k.T = tubeDims(v.tubo || '30x30');
   def.gen(k, v);
+  const plan = planSteps(def, v, k.parts, k);
+  resolveAnchors(k);
   const flat = flatten(k.parts, t), groups = groupCut(flat), tl = tubeList(k.parts), sum = summary(flat, k.hwList, tl, k.parts, t, !!def.cnc);
-  const steps = typeof def.steps === 'function' ? def.steps(v) : def.steps;
-  const r = { v, warn: warn.concat(k.warn), t, parts: k.parts, flat, groups, tubes: tl, sum, notes: k.notes, steps, metal: !!tl, cnc: !!def.cnc };
+  const steps = plan.texts;
+  const r = { v, warn: warn.concat(k.warn), t, parts: k.parts, flat, groups, tubes: tl, sum, notes: k.notes, steps, titles: plan.titles, full: plan.full, metal: !!tl, cnc: !!def.cnc };
   r.stepInfo = [1, 2, 3, 4, 5].map(i => stepInfo(i, r, k, !!def.cnc));
   return r;
 }
@@ -1396,7 +1531,7 @@ function buildModel(parts, st, hiOn, pdf) {
   const pdfCol = (p, hi) => p.handle ? 0x374151 : hi ? 0xF97316 : 0xCBD5E1;
   parts.forEach(p => {
     if (st && p.step > st) return;
-    const hi = hiOn && st && p.step === st;
+    const hi = hiOn && st && (p.step === st || (res.full && res.full[st - 1]));
     let mesh;
     if (p.kind === 'tube' || p.kind === 'tubeD') {
       const m = mat(pdf ? pdfCol(p, hi) : hi ? COL.tubeHi : COL.tube), em = pdf ? edgeMat : edgeMatT;
@@ -1501,10 +1636,10 @@ function renderStep() {
     $('#stText').textContent = 'Use ◀ ▶ para ver a montagem peça por peça (Passo 1 a 5). Arraste para girar, pinça/scroll para zoom.';
     $('#stParts').textContent = res.flat.length + ' peças de madeira' + (res.tubes ? ' + ' + res.tubes.pieces + ' cortes de Metalon' : '');
   } else {
-    $('#stTitle').textContent = 'Passo ' + step + ' de 5';
+    $('#stTitle').textContent = 'Passo ' + step + ' de 5 — ' + res.titles[step - 1];
     $('#stText').textContent = res.steps[step - 1];
     const ps = partsOfStep(step);
-    $('#stParts').textContent = ps ? 'Peças deste passo (destacadas): ' + ps : 'Sem peças novas neste passo — ferragens, ajustes e conferência.';
+    $('#stParts').textContent = ps ? 'Peças deste passo (destacadas): ' + ps : (res.full[step - 1] ? 'Sem peças novas — móvel completo destacado para a revisão final.' : 'Sem peças novas nesta etapa — conferência de esquadro e aperto.');
   }
 }
 $('#stPrev').onclick = () => { step = step <= 0 ? 5 : step - 1; if (renderer) render3D(false); renderStep(); };
@@ -1643,17 +1778,17 @@ $('#btnPdf').addEventListener('click', async () => {
       const si = res.stepInfo[i - 1];
       doc.setFillColor(...OR); doc.circle(M + 6, y + 1, 6, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(255); doc.text(String(i), M + 6, y + 3.4, { align: 'center' });
-      doc.setTextColor(20); doc.setFontSize(13); doc.text('Passo ' + i + ' de 5', M + 15, y + 0.5);
+      doc.setTextColor(20); doc.setFontSize(13); doc.text('Passo ' + i + ' de 5 — ' + res.titles[i - 1], M + 15, y + 0.5);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
       const tl = doc.splitTextToSize(res.steps[i - 1], PW - 2 * M - 15); doc.text(tl.slice(0, 2), M + 15, y + 5.5); y += 10 + Math.min(2, tl.length) * 4;
       const img = capture(i, 1600, 1000), iw = PW - 2 * M, ih = iw * 1000 / 1600;
       doc.setDrawColor(220); doc.setLineWidth(0.3); doc.rect(M, y, iw, ih); doc.addImage(img, 'JPEG', M, y, iw, ih);
       // legenda de cores
-      doc.setFontSize(7); doc.setFillColor(249, 115, 22); doc.rect(M + 2, y + ih - 6, 3, 3, 'F'); doc.setTextColor(60); doc.text('Peças novas deste passo', M + 6.5, y + ih - 3.6);
+      doc.setFontSize(7); doc.setFillColor(249, 115, 22); doc.rect(M + 2, y + ih - 6, 3, 3, 'F'); doc.setTextColor(60); doc.text(res.full[i - 1] ? 'Móvel completo (revisão)' : 'Peças novas deste passo', M + 6.5, y + ih - 3.6);
       doc.setFillColor(203, 213, 225); doc.rect(M + 42, y + ih - 6, 3, 3, 'F'); doc.text('Já montadas', M + 46.5, y + ih - 3.6); doc.setTextColor(20);
       y += ih + 4;
       const boxH = PH - 14 - y, cw = (PW - 2 * M - 4) / 2;
-      panel(M, y, cw, boxH, 'PEÇAS DESTE PASSO', si.parts.length ? si.parts : ['Sem peças novas — revisão e ajustes.'], false);
+      panel(M, y, cw, boxH, 'PEÇAS DESTE PASSO', si.parts.length ? si.parts : [res.full[i - 1] ? 'Sem peças novas — revisão do móvel completo (destacado a laranja).' : 'Sem peças novas nesta etapa.'], false);
       const hwItems = si.hw.map(h => h.qty + '× ' + h.item);
       const hwH = Math.min(boxH * 0.42, 14 + Math.max(1, hwItems.length) * 4.2);
       panel(M + cw + 4, y, cw, boxH - hwH - 3, 'COMO MONTAR (GUIA PARA INICIANTES)', si.tips, true);
