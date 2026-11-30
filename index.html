@@ -55,8 +55,15 @@
   .stepdot { width: 2rem; height: 2rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; background: #18181B; border: 1px solid #3F3F46; color: #A1A1AA; }
   .stepdot.on { background: var(--or); border-color: var(--or); color: #09090B; }
   .stepdot.done { border-color: var(--or); color: #FDBA74; }
-  #toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(150%); background: #18181B; color: #F4F4F5; border: 1px solid var(--or); padding: .7rem 1rem; border-radius: 12px; z-index: 90; transition: transform .3s; font-size: .9rem; max-width: 92vw; }
-  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast { position: fixed; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px); background: #18181B; color: #F4F4F5; border: 1px solid var(--or); padding: .7rem 1rem; border-radius: 12px; z-index: 90; transition: transform .3s, opacity .3s, visibility .3s; font-size: .9rem; max-width: 92vw; opacity: 0; visibility: hidden; pointer-events: none; }
+  #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; }
+  .foot { padding: 2rem 1.25rem calc(2.5rem + env(safe-area-inset-bottom)); border-top: 1px solid #27272A; margin-top: 1rem; }
+  .foot { text-align: center; font-size: .78rem; color: #A1A1AA; }
+  .foot strong { color: #E4E4E7; font-weight: 700; }
+  .foot p { max-width: 42rem; margin: 0 auto .85rem; line-height: 1.55; }
+  .foot p.copy { color: #71717A; margin-bottom: 0; }
+  .foot a { color: #FB923C; text-decoration: none; }
+  .foot a:hover { text-decoration: underline; }
   .hidden-f { display: none !important; }
 </style>
 </head>
@@ -137,7 +144,12 @@
   </section>
 </main>
 
-<footer class="text-center text-xs text-zinc-600 py-6">CorteFácil PRO · <span class="text-zinc-500">by Vanthrabit</span></footer>
+<footer class="foot text-center text-xs text-zinc-400">
+  <p>🔒 <strong class="text-zinc-300">Privacidade:</strong> Todos os teus projetos ficam guardados exclusivamente na memória do teu telemóvel. Não recolhemos nem vendemos dados pessoais.</p>
+  <p>⚠️ <strong class="text-zinc-300">Aviso Técnico:</strong> As medidas e planos de corte são estimativas de apoio. Confira sempre as cotas antes do corte e utilize equipamentos de proteção.</p>
+  <p>✉️ <strong class="text-zinc-300">Contacto &amp; Parcerias:</strong> <a href="mailto:copiloto.estrada@gmail.com">copiloto.estrada@gmail.com</a></p>
+  <p class="copy">© 2026 CorteFácil PRO · by Vanthrabit. Todos os direitos reservados.</p>
+</footer>
 <div id="toast"></div>
 
 <script>
