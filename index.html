@@ -65,6 +65,14 @@
   .foot a { color: #FB923C; text-decoration: none; }
   .foot a:hover { text-decoration: underline; }
   .hidden-f { display: none !important; }
+  .hdr-row { display: flex; align-items: center; gap: .75rem; }
+  .hdr-row h1 { font-size: 1.15rem; font-weight: 800; margin: 0; }
+  .hdr-row p { font-size: .72rem; color: #A1A1AA; margin: 0; }
+  .hdr-ctl { margin-left: auto; display: flex; align-items: center; gap: .4rem; }
+  .hdr-sel, .hdr-btn { background: #18181B; color: #E4E4E7; border: 1px solid #3F3F46; border-radius: 9px; font-size: .75rem; font-weight: 700; height: 2rem; padding: 0 .55rem; letter-spacing: .03em; }
+  .hdr-sel:focus, .hdr-btn:focus { outline: none; border-color: var(--or); }
+  .hdr-btn { min-width: 3.2rem; cursor: pointer; }
+  .hdr-btn:active { transform: scale(.96); }
 </style>
 </head>
 <body class="text-zinc-100 min-h-screen">
@@ -72,11 +80,15 @@
 <div id="splash" aria-label="CorteFácil PRO"><img src="capa.png" alt="CorteFácil PRO — Marcenaria 3D & CNC"></div>
 
 <header class="sticky top-0 z-40 backdrop-blur bg-[#09090B]/85 border-b border-zinc-800">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-    <img src="icon.png" alt="" class="w-10 h-10 rounded-lg">
+  <div class="hdr-row max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
+    <img src="icon.png" alt="" class="w-10 h-10 rounded-lg" width="40" height="40" style="width:40px;height:40px;border-radius:8px">
     <div class="leading-tight">
       <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">CORTEFÁCIL <span class="text-orange-500">PRO</span></h1>
-      <p class="text-xs text-zinc-400">Monte o seu Móvel · Madeira + Metalon · 3D &amp; CNC</p>
+      <p class="text-xs text-zinc-400" data-i18n>Monte o seu Móvel · Madeira + Metalon · 3D &amp; CNC</p>
+    </div>
+    <div class="hdr-ctl">
+      <select id="langSel" class="hdr-sel" aria-label="Idioma / Language / Idioma"><option value="pt">PT</option><option value="en">EN</option><option value="es">ES</option></select>
+      <button id="unitBtn" class="hdr-btn" type="button"></button>
     </div>
   </div>
 </header>
@@ -85,22 +97,23 @@
   <!-- COLUNA ESQUERDA -->
   <section class="space-y-5">
     <div class="card p-4 space-y-3">
-      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">1 · Escolha da Base</h2>
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider" data-i18n>1 · Escolha da Base</h2>
       <select id="projeto" class="inp"></select>
       <p id="desc" class="text-sm text-zinc-400 leading-relaxed"></p>
     </div>
 
     <div class="card p-4 space-y-3">
-      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">2 · Monte o seu Móvel</h2>
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider" data-i18n>2 · Monte o seu Móvel</h2>
       <div id="campos" class="space-y-3"></div>
       <p id="avisos" class="text-xs text-amber-400"></p>
     </div>
 
     <div class="card p-4 space-y-3">
-      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">Exportar</h2>
-      <button id="btnPdf" class="btn btn-or w-full">📄 Baixar Manual PDF</button>
-      <button id="btnDxf" class="btn btn-dk w-full">⚙️ Exportar DXF (CNC)</button>
-      <p class="text-xs text-zinc-500">DXF R12 (AC1009) em mm só com as peças de madeira · camadas CORTE (contornos, incluindo recortes) e FUROS (círculos) · chapa 2750 × 1850 mm · 15 mm entre peças. O Metalon vai na lista de serralharia.</p>
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider" data-i18n>Exportar</h2>
+      <button id="btnPdf" class="btn btn-or w-full" data-i18n>📄 Baixar Manual PDF</button>
+      <button id="btnDxf" class="btn btn-dk w-full" data-i18n>⚙️ Exportar DXF (CNC)</button>
+      <p class="text-xs text-zinc-500" data-i18n>DXF R12 (AC1009) em mm só com as peças de madeira · camadas CORTE (contornos, incluindo recortes) e FUROS (círculos) · chapa 2750 × 1850 mm · 15 mm entre peças. O Metalon vai na lista de serralharia.</p>
+      <p id="unitNote" class="text-xs text-zinc-500"></p>
     </div>
   </section>
 
@@ -108,8 +121,8 @@
   <section class="space-y-5 min-w-0">
     <div class="card p-3 sm:p-4 space-y-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">3 · Visualizador 3D</h2>
-        <button id="btnReset" class="text-xs text-zinc-400 hover:text-orange-400">↺ Recentrar vista</button>
+        <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider" data-i18n>3 · Visualizador 3D</h2>
+        <button id="btnReset" class="text-xs text-zinc-400 hover:text-orange-400" data-i18n>↺ Recentrar vista</button>
       </div>
       <div id="viewer"></div>
       <div class="flex items-center gap-2 justify-between flex-wrap">
@@ -125,19 +138,19 @@
     </div>
 
     <div class="card p-3 sm:p-4 space-y-3">
-      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">4 · Plano de Corte — Madeira</h2>
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider" data-i18n>4 · Plano de Corte — Madeira</h2>
       <div class="overflow-x-auto"><table class="cut" id="tabela"></table></div>
       <div id="resumo" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
     </div>
 
     <div id="cardMetal" class="card p-3 sm:p-4 space-y-3 hidden-f">
-      <h2 class="font-bold text-slate-300 text-sm uppercase tracking-wider">Lista de Corte — Serralharia (Metalon)</h2>
+      <h2 class="font-bold text-slate-300 text-sm uppercase tracking-wider" data-i18n>Lista de Corte — Serralharia (Metalon)</h2>
       <div class="overflow-x-auto"><table class="cut" id="tabMetal"></table></div>
       <div id="resumoMetal" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
     </div>
 
     <div class="card p-3 sm:p-4 space-y-3">
-      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider">5 · Lista de Ferragens</h2>
+      <h2 class="font-bold text-orange-400 text-sm uppercase tracking-wider" data-i18n>5 · Lista de Ferragens</h2>
       <div class="overflow-x-auto"><table class="cut" id="ferragens"></table></div>
       <ul id="notas" class="text-xs text-zinc-400 list-disc pl-5 space-y-1"></ul>
     </div>
@@ -145,10 +158,10 @@
 </main>
 
 <footer class="foot text-center text-xs text-zinc-400">
-  <p>🔒 <strong class="text-zinc-300">Privacidade:</strong> Todos os teus projetos ficam guardados exclusivamente na memória do teu telemóvel. Não recolhemos nem vendemos dados pessoais.</p>
-  <p>⚠️ <strong class="text-zinc-300">Aviso Técnico:</strong> As medidas e planos de corte são estimativas de apoio. Confira sempre as cotas antes do corte e utilize equipamentos de proteção.</p>
-  <p>✉️ <strong class="text-zinc-300">Contacto &amp; Parcerias:</strong> <a href="mailto:contact@vanthrabit.com">contact@vanthrabit.com</a></p>
-  <p class="copy">© 2026 CorteFácil PRO · by Vanthrabit. Todos os direitos reservados.</p>
+  <p>🔒 <strong class="text-zinc-300" data-i18n>Privacidade:</strong> <span data-i18n>Todos os teus projetos ficam guardados exclusivamente na memória do teu telemóvel. Não recolhemos nem vendemos dados pessoais.</span></p>
+  <p>⚠️ <strong class="text-zinc-300" data-i18n>Aviso Técnico:</strong> <span data-i18n>As medidas e planos de corte são estimativas de apoio. Confira sempre as cotas antes do corte e utilize equipamentos de proteção.</span></p>
+  <p>✉️ <strong class="text-zinc-300" data-i18n>Contacto &amp; Parcerias:</strong> <a href="mailto:contact@vanthrabit.com">contact@vanthrabit.com</a></p>
+  <p class="copy" data-i18n>© 2026 CorteFácil PRO · by Vanthrabit. Todos os direitos reservados.</p>
 </footer>
 <div id="toast"></div>
 
@@ -287,9 +300,9 @@ function drawersG(k, n, o) {
   const model = corrModel(Wb, Pd);
   k.hw('Corrediças telescópicas ' + Pd + ' cm — ' + model + ' (pares)', n, 'cabe na profundidade útil de ' + nfmt(avail) + ' cm', /Lateral de gaveta/, 'corr');
   k.hw('Puxadores', n, '', /Frente de gaveta/);
-  k.tip(/Lateral de gaveta/, 'Trilhos das gavetas: marque com esquadro a base de cada corrediça a ' + marks.join(' / ') + ' cm acima da base interna, recuada 2 mm da borda frontal. Caixa da gaveta = vão - ' + nfmt(2.5 + extra) + ' cm (' + nfmt(Wi) + ' para ' + nfmt(Wb) + ' cm).');
+  k.tip(/Lateral de gaveta/, 'Trilhos das gavetas: marque com esquadro a base de cada corrediça a ' + marks.map(m => m + ' cm').join(' · ') + ' acima da base interna, recuada 2 mm da borda frontal. Caixa da gaveta = vão - ' + nfmt(2.5 + extra) + ' cm (' + nfmt(Wi) + ' cm para ' + nfmt(Wb) + ' cm).');
   k.tip(/Frente de gaveta/, 'Frentes de gaveta: fixe por dentro da caixa com 4 parafusos 4,0×30 mm, usando calços de 3 mm para manter a folga entre frentes.');
-  k.notes.push('Gavetas: caixa ' + nfmt(2.5 + extra) + ' cm mais estreita que o vão (' + nfmt(Wi) + ' para ' + nfmt(Wb) + ' cm). Corrediça comercial de ' + Pd + ' cm (' + model + ').');
+  k.notes.push('Gavetas: caixa ' + nfmt(2.5 + extra) + ' cm mais estreita que o vão (' + nfmt(Wi) + ' cm para ' + nfmt(Wb) + ' cm). Corrediça comercial de ' + Pd + ' cm (' + model + ').');
 }
 function peg(Wc, Hc) { const hf = []; for (let a = 40; a <= Wc * 10 - 40; a += 50) for (let b = 50; b <= Hc * 10 - 50; b += 50) hf.push({ a, b, d: 6 }); return hf; }
 function passaHoles(Lc, backOff) { const b = (backOff + 7) * 10; return [{ a: 120, b, d: 60 }, { a: Lc * 10 - 120, b, d: 60 }]; }
@@ -1151,7 +1164,7 @@ function planSteps(def, v, parts, k) {
     texts.push(cav ? 'Não use cola: o cavalete é desmontável. Confira se as duas peças ficam a 90°, sem folga e apoiadas nas 4 pernas.'
       : (S[3].length ? 'Encaixe ' + listParts(S[3]) + ' por cima de todas as espigas. ' : '') + 'Passe Cola PVA D3 nas espigas/dentes, aperte com grampos, confira o esquadro (90°) medindo as diagonais e deixe secar 30 min.');
     const fin = cav ? 'Lixe os cantos e as ranhuras (grão 180) e aplique verniz ou óleo — sem cola, para poder desmontar.' : 'Lixe os cantos e as juntas (grão 180), remova o excesso de cola e aplique verniz ou óleo.';
-    texts.push(S[4].length ? 'Instale ' + listParts(S[4]) + '. Depois ' + fin.charAt(0).toLowerCase() + fin.slice(1) : fin + ' Vista final do móvel completo.');
+    texts.push(S[4].length ? 'Instale ' + listParts(S[4]) + '. ' + fin : fin + ' Vista final do móvel completo.');
     for (let i = 0; i < 5; i++) if (!S[i].length) full[i] = true;
     return { titles, texts, full };
   }
@@ -1196,8 +1209,8 @@ function planSteps(def, v, parts, k) {
   else titles.push(S[2].length ? 'Travessas e Reforços Superiores' : 'Conferência de Esquadro');
   if (S[2].length) {
     const bits = [];
-    if (nSh) bits.push('Instale ' + nSh + ' prateleira' + (nSh > 1 ? 's' : '') + (has(S[2], /^Maleiro/) ? ' (incluindo o maleiro)' : '') + '.');
-    if (nDr) bits.push('Monte ' + nDr + ' caixa' + (nDr > 1 ? 's' : '') + ' de gaveta e fixe as corrediças telescópicas nas marcas.');
+    if (nSh) bits.push('Instale ' + nSh + (nSh > 1 ? ' prateleiras' : ' prateleira') + (has(S[2], /^Maleiro/) ? ' (incluindo o maleiro)' : '') + '.');
+    if (nDr) bits.push('Monte ' + nDr + (nDr > 1 ? ' caixas de gaveta e fixe as corrediças telescópicas nas marcas.' : ' caixa de gaveta e fixe as corrediças telescópicas nas marcas.'));
     const rest = S[2].filter(p => !/^Prateleira|^Maleiro/.test(p.name) && !p.int);
     if (rest.length) bits.push('Fixe ' + listParts(rest) + '.');
     texts.push(bits.join(' '));
@@ -1363,7 +1376,7 @@ function sanitize(def, raw) {
       const lim = (def.lim && def.lim[key]) || [F.min != null ? F.min : 0, F.max != null ? F.max : 999];
       if (F.int) n = Math.round(n);
       const c = Math.min(lim[1], Math.max(lim[0], n));
-      if (c !== n) warn.push(F.label + ' ajustado para ' + String(c).replace('.', ','));
+      if (c !== n) warn.push(F.label + ' ajustado para ' + String(c).replace('.', ',') + (F.unit ? ' ' + F.unit : ''));
       v[key] = c;
     } else if (key === 'esp') v[key] = [12, 15, 18, 25].includes(lerNumero(raw[key], dv)) ? lerNumero(raw[key], dv) : dv;
     else if (F.type === 'sel' || F.type === 'seg') v[key] = optsOf(def, key).map(String).includes(String(raw[key])) ? raw[key] : dv;
@@ -1391,10 +1404,80 @@ if (typeof module !== 'undefined') module.exports = { PROJ, compute, makeDXF, le
 </script>
 
 <script>
+/* ===================== IDIOMA (PT · EN · ES) + UNIDADES (métrico / imperial) ===================== */
+const DICT = {"Plano de Corte — Madeira": ["Cut List — Wood Panels", "Lista de Cortes — Madera"], "4 · Plano de Corte — Madeira": ["4 · Cut List — Wood Panels", "4 · Lista de Cortes — Madera"], "Lista de Corte — Serralharia (Metalon)": ["Cut List — Steel Frame (Tubing)", "Lista de Cortes — Estructura Metálica"], "Lista de Ferragens": ["Hardware List", "Lista de Herrajes"], "5 · Lista de Ferragens": ["5 · Hardware List", "5 · Lista de Herrajes"], "Monte o seu Móvel · Madeira + Metalon · 3D & CNC": ["Build Your Furniture · Wood + Steel Tubing · 3D & CNC", "Arma tu Mueble · Madera + Tubo Metálico · 3D & CNC"], "Monte o seu Móvel · Madeira + Metalon · 3D &amp; CNC": ["Build Your Furniture · Wood + Steel Tubing · 3D &amp; CNC", "Arma tu Mueble · Madera + Tubo Metálico · 3D &amp; CNC"], "1 · Escolha da Base": ["1 · Choose the Base", "1 · Elige la Base"], "2 · Monte o seu Móvel": ["2 · Build Your Furniture", "2 · Arma tu Mueble"], "Exportar": ["Export", "Exportar"], "📄 Baixar Manual PDF": ["📄 Download PDF Manual", "📄 Descargar Manual PDF"], "⚙️ Exportar DXF (CNC)": ["⚙️ Export DXF (CNC)", "⚙️ Exportar DXF (CNC)"], "DXF R12 (AC1009) em mm só com as peças de madeira · camadas CORTE (contornos, incluindo recortes) e FUROS (círculos) · chapa 2750 × 1850 mm · 15 mm entre peças. O Metalon vai na lista de serralharia.": ["DXF R12 (AC1009) always in millimetres (CNC standard), wood parts only · layers CORTE (cut outlines, incl. cut-outs) and FUROS (holes) · 2750 × 1850 mm sheet · 15 mm spacing. Steel tubing goes on the steel frame cut list.", "DXF R12 (AC1009) siempre en milímetros (estándar CNC), solo piezas de madera · capas CORTE (contornos, incl. recortes) y FUROS (agujeros) · tablero 2750 × 1850 mm · 15 mm entre piezas. El tubo metálico va en la lista de estructura metálica."], "3 · Visualizador 3D": ["3 · 3D Viewer", "3 · Visor 3D"], "↺ Recentrar vista": ["↺ Reset view", "↺ Recentrar vista"], "Privacidade:": ["Privacy:", "Privacidad:"], "Todos os teus projetos ficam guardados exclusivamente na memória do teu telemóvel. Não recolhemos nem vendemos dados pessoais.": ["All your projects stay exclusively in your phone's memory. We do not collect or sell personal data.", "Todos tus proyectos se quedan exclusivamente en la memoria de tu móvil. No recopilamos ni vendemos datos personales."], "Aviso Técnico:": ["Technical Notice:", "Aviso Técnico:"], "As medidas e planos de corte são estimativas de apoio. Confira sempre as cotas antes do corte e utilize equipamentos de proteção.": ["Measurements and cut lists are planning estimates. Always double-check dimensions before cutting and wear protective equipment.", "Las medidas y listas de cortes son estimaciones de apoyo. Verifica siempre las cotas antes de cortar y usa equipo de protección."], "Contacto &amp; Parcerias:": ["Contact &amp; Partnerships:", "Contacto &amp; Alianzas:"], "© 2026 CorteFácil PRO · by Vanthrabit. Todos os direitos reservados.": ["© 2026 CorteFácil PRO · by Vanthrabit. All rights reserved.", "© 2026 CorteFácil PRO · by Vanthrabit. Todos los derechos reservados."], "Monte o seu Móvel (Módulos)": ["Build Your Furniture (Modules)", "Arma tu Mueble (Módulos)"], "Projetos Especiais": ["Special Projects", "Proyectos Especiales"], "Quartos & Organização": ["Bedroom & Storage", "Dormitorio y Organización"], "Sala & Lazer": ["Living Room & Leisure", "Salón y Ocio"], "Cadeiras, Bancos & Caixas (Corte & CNC)": ["Chairs, Stools & Boxes (Cut & CNC)", "Sillas, Taburetes y Cajas (Corte y CNC)"], "Bancada / Mesa": ["Workbench / Table", "Banco de Trabajo / Mesa"], "Bancada Industrial / Eletrónica Pro": ["Industrial / Electronics Pro Workbench", "Banco Industrial / Electrónica Pro"], "Balcão Baixo": ["Base Cabinet", "Mueble Bajo"], "Armário Alto / Estante": ["Tall Cabinet / Bookcase", "Armario Alto / Estantería"], "Bartop Arcade": ["Bartop Arcade", "Arcade Bartop"], "Arcade Full Size": ["Full-Size Arcade Cabinet", "Arcade de Pie (Tamaño Completo)"], "Rack de Som": ["Audio Equipment Rack", "Rack de Audio"], "Cavalete CNC": ["CNC Sawhorse", "Caballete CNC"], "Guarda-Roupas / Roupeiro Completo": ["Wardrobe / Full Closet", "Armario Ropero Completo"], "Móvel para TV / Rack de Sala": ["TV Stand / Media Console", "Mueble de TV / Rack de Salón"], "Cadeira / Banco de Encaixe CNC (Sem Parafusos)": ["CNC Interlocking Chair / Stool (No Screws)", "Silla / Banco de Encaje CNC (Sin Tornillos)"], "Banqueta / Banco Reforçado": ["Reinforced Stool / Bench", "Taburete / Banco Reforzado"], "Caixa Organizadora com Pegas": ["Storage Box with Hand Holes", "Caja Organizadora con Asas"], "Caixa de Encaixe Dentado (Finger Joint CNC)": ["Finger Joint Box (CNC)", "Caja de Unión Dentada (Finger Joint CNC)"], "Baú com Tampa (Finger Joint CNC)": ["Chest with Lid (CNC Finger Joint)", "Baúl con Tapa (Finger Joint CNC)"], "Bancada de trabalho ou mesa modular: vãos com pés intermédios, prateleiras inferiores, gaveteiro em torre e extras de bancada.": ["Modular workbench or table: bays with intermediate legs, lower shelves, drawer tower and workbench extras.", "Banco de trabajo o mesa modular: vanos con patas intermedias, estantes inferiores, cajonera de torre y extras de banco."], "Inspirada em bancadas profissionais de reparação eletrónica: pés em Z (contorno CNC ou Metalon), pórtico superior com LED, prateleira elevada, painel perfurado e gaveteiro suspenso.": ["Inspired by professional electronics repair benches: Z-legs (CNC profile or steel tubing), LED overhead gantry, riser shelf, pegboard and hanging drawer unit.", "Inspirado en bancos profesionales de reparación electrónica: patas en Z (contorno CNC o tubo metálico), pórtico superior con LED, estante elevada, panel perforado y cajonera colgante."], "Balcão modular com colunas, prateleiras, gaveteiro, portas de abrir/correr e extras de bancada sobre o tampo.": ["Modular base cabinet with columns, shelves, drawer stack, hinged/sliding doors and worktop extras.", "Mueble bajo modular con columnas, estantes, cajonera, puertas abatibles/correderas y extras sobre la encimera."], "Módulo alto: colunas, até 8 prateleiras por coluna, gaveteiro inferior, portas de abrir/correr ou estante aberta.": ["Tall unit: columns, up to 8 shelves per column, lower drawer stack, hinged/sliding doors or open bookcase.", "Módulo alto: columnas, hasta 8 estantes por columna, cajonera inferior, puertas abatibles/correderas o estantería abierta."], "Laterais em perfil de fliperama, painel de comandos inclinado com furos Ø28/Ø30 mm, suporte de monitor, marquise e tampa traseira.": ["Arcade-profile side panels, angled control panel with Ø28/Ø30 mm holes, monitor mount, marquee and back cover.", "Laterales con perfil arcade, panel de mandos inclinado con agujeros Ø28/Ø30 mm, soporte de monitor, marquesina y tapa trasera."], "Versão alta completa com armário inferior com porta embutida, prateleira interna, painel de comandos e marquise.": ["Full-height version with lower cabinet (inset door), inner shelf, control panel and marquee.", "Versión alta completa con armario inferior con puerta embutida, estante interior, panel de mandos y marquesina."], "Torre móvel com base reforçada (dupla) sobre rodízios e prateleiras para amplificadores, fontes e baterias.": ["Mobile tower with reinforced (double) base on casters and shelves for amplifiers, power supplies and batteries.", "Torre móvil con base reforzada (doble) sobre ruedas y estantes para amplificadores, fuentes y baterías."], "2 peças com ranhuras a meia altura que se encaixam em \"X\" sem parafusos — ideal para CNC.": ["2 parts with half-height slots that interlock in an \"X\" with no screws — ideal for CNC.", "2 piezas con ranuras a media altura que encajan en \"X\" sin tornillos — ideal para CNC."], "Roupeiro com 2 a 4 portas (abrir com folga 3 mm ou correr), coluna com varão/cabideiro e maleiro, prateleiras e 2 a 4 gavetas internas (3,5 cm extra de desconto para não bater nas dobradiças).": ["Wardrobe with 2 to 4 doors (hinged with 3 mm gap or sliding), hanging section with closet rod and top shelf, shelves and 2 to 4 inner drawers (extra 3.5 cm deducted to clear the hinges).", "Armario con 2 a 4 puertas (abatibles con holgura de 3 mm o correderas), columna con barra de colgar y maletero, estantes y 2 a 4 cajones interiores (3,5 cm extra de descuento para no chocar con las bisagras)."], "Módulo horizontal reforçado (base dupla) com 2 a 4 vãos, nichos com passa-cabos traseiros Ø60 mm, gavetas ou portas nos vãos laterais, pés em madeira ou Metalon e painel de TV de parede opcional.": ["Reinforced horizontal unit (double base) with 2 to 4 bays, open cubbies with Ø60 mm rear cable grommet holes, drawers or doors in the side bays, wood or steel tubing legs and optional wall-mounted TV panel.", "Módulo horizontal reforzado (base doble) con 2 a 4 vanos, nichos con pasacables traseros Ø60 mm, cajones o puertas en los vanos laterales, patas de madera o tubo metálico y panel de TV de pared opcional."], "Laterais perfiladas com cavidades e travessas/assento/encosto com espigas calculadas pela espessura da chapa — montagem tipo quebra-cabeça, contornos prontos no DXF.": ["Profiled side panels with mortises, plus rails/seat/backrest with tenons sized to the sheet thickness — puzzle-style assembly, outlines ready in the DXF.", "Laterales perfilados con cajas y travesaños/asiento/respaldo con espigas calculadas según el espesor del tablero — montaje tipo rompecabezas, contornos listos en el DXF."], "Banqueta com assento duplo e travessas estruturais (saia + travessas inferiores), em madeira ou com estrutura de Metalon.": ["Stool with double seat and structural rails (apron + lower stretchers), in wood or with a steel tubing frame.", "Taburete con asiento doble y travesaños estructurales (faldón + travesaños inferiores), en madera o con estructura de tubo metálico."], "Caixa sob medida com recortes ovais para as mãos nos topos (no 3D e na camada FUROS do DXF) e divisórias internas em grelha opcionais.": ["Custom box with oval hand holes on the ends (in 3D and on the DXF FUROS layer) and optional inner grid dividers.", "Caja a medida con asas ovaladas en los testeros (en el 3D y en la capa FUROS del DXF) y divisores interiores en rejilla opcionales."], "Caixa com dentes de encaixe em todas as juntas (fundo, frente, traseira e topos) — contornos dentados prontos no DXF para montagem rápida.": ["Box with finger joints on every edge (bottom, front, back and ends) — toothed outlines ready in the DXF for quick assembly.", "Caja con dientes de encaje en todas las uniones (fondo, frente, trasera y testeros) — contornos dentados listos en el DXF para un montaje rápido."], "Baú com juntas dentadas, pegas ovais nos topos e tampa com dobradiças.": ["Chest with finger joints, oval hand holes on the ends and a hinged lid.", "Baúl con uniones dentadas, asas ovaladas en los testeros y tapa con bisagras."], "Medidas": ["Dimensions", "Medidas"], "Formato": ["Layout", "Formato"], "Divisões & Prateleiras": ["Dividers & Shelves", "Divisiones y Estantes"], "Gaveteiro": ["Drawers", "Cajonera"], "Fechamento": ["Doors", "Cierre"], "Extras de Bancada": ["Workbench Extras", "Extras de Banco"], "Painel de TV": ["TV Panel", "Panel de TV"], "Estrutura": ["Structure", "Estructura"], "Largura": ["Width", "Ancho"], "Altura": ["Height", "Alto"], "Profundidade": ["Depth", "Profundidad"], "Espessura da chapa": ["Sheet thickness", "Espesor del tablero"], "Altura do assento": ["Seat height", "Altura del asiento"], "Vãos laterais": ["Side bays", "Vanos laterales"], "Gavetas": ["Drawers", "Cajones"], "Portas": ["Doors", "Puertas"], "Nichos abertos": ["Open cubbies", "Nichos abiertos"], "Divisões ao comprimento": ["Dividers along length", "Divisiones a lo largo"], "Divisões à largura": ["Dividers across width", "Divisiones a lo ancho"], "Nº de portas": ["Number of doors", "Nº de puertas"], "Painel de TV de parede acoplado acima": ["Wall-mounted TV panel above", "Panel de TV de pared acoplado arriba"], "Altura do painel": ["Panel height", "Altura del panel"], "Reto padrão": ["Straight", "Recto estándar"], "Em \"L\"": ["L-shaped", "En \"L\""], "Ilha (+30 cm)": ["Island (+30 cm)", "Isla (+30 cm)"], "Aba lateral do L": ["L return length", "Ala lateral de la L"], "Colunas verticais": ["Vertical columns", "Columnas verticales"], "Prateleiras internas": ["Inner shelves", "Estantes interiores"], "Nº de gavetas": ["Number of drawers", "Nº de cajones"], "Lado do gaveteiro": ["Drawer stack side", "Lado de la cajonera"], "Esquerda": ["Left", "Izquierda"], "Direita": ["Right", "Derecha"], "Ambos os lados": ["Both sides", "Ambos lados"], "esquerda": ["left", "izquierda"], "direita": ["right", "derecha"], "Sem portas": ["No doors", "Sin puertas"], "Portas de abrir (folga 3 mm)": ["Hinged doors (3 mm gap)", "Puertas abatibles (holgura 3 mm)"], "Portas de correr": ["Sliding doors", "Puertas correderas"], "Rodapé 10 cm": ["10 cm toe kick", "Zócalo 10 cm"], "Prateleira superior elevada (25 cm)": ["Raised top shelf (25 cm)", "Estante superior elevada (25 cm)"], "Pórtico superior de iluminação LED": ["LED lighting gantry", "Pórtico superior de iluminación LED"], "Painel traseiro organizador (perfurado)": ["Rear pegboard organizer (perforated)", "Panel trasero organizador (perforado)"], "Furo passa-cabos Ø60 mm (no DXF)": ["Ø60 mm cable grommet hole (in DXF)", "Pasacables Ø60 mm (en el DXF)"], "Material estrutural": ["Structural material", "Material estructural"], "100% Madeira (MDF/Compensado)": ["100% Wood (MDF/Plywood)", "100% Madera (MDF/Contrachapado)"], "Estrutura Metálica (Metalon) + Madeira": ["Steel Frame (Tubing) + Wood", "Estructura Metálica + Madera"], "Tubo de Metalon": ["Steel tubing", "Tubo metálico"], "Metalon 20×20 mm": ["Steel tube 20×20 mm (¾\")", "Tubo 20×20 mm"], "Metalon 30×30 mm": ["Steel tube 30×30 mm (1¼\")", "Tubo 30×30 mm"], "Metalon 40×40 mm": ["Steel tube 40×40 mm (1½\")", "Tubo 40×40 mm"], "Metalon 50×30 mm": ["Steel tube 50×30 mm (2×1¼\")", "Tubo 50×30 mm"], " ajustado para ": [" adjusted to ", " ajustado a "], "Bancada: máximo 2 prateleiras inferiores": ["Workbench: maximum 2 lower shelves", "Banco: máximo 2 estantes inferiores"], "Colunas reduzidas para ": ["Columns reduced to ", "Columnas reducidas a "], "Colunas aumentadas para ": ["Columns increased to ", "Columnas aumentadas a "], " (vão mínimo 25 cm)": [" (minimum bay 25 cm)", " (vano mínimo 25 cm)"], " (vão mínimo 14 cm)": [" (minimum gap 14 cm)", " (hueco mínimo 14 cm)"], " para as gavetas não ficarem no canto do L": [" so the drawers stay out of the L corner", " para que los cajones no queden en la esquina de la L"], "Gavetas reduzidas para ": ["Drawers reduced to ", "Cajones reducidos a "], " (frente mínima 10 cm)": [" (minimum front 10 cm)", " (frente mínimo 10 cm)"], "Prateleiras por coluna limitadas a ": ["Shelves per column limited to ", "Estantes por columna limitadas a "], "Prateleiras limitadas a ": ["Shelves limited to ", "Estantes limitadas a "], "Vão estreito demais para gavetas": ["Bay too narrow for drawers", "Vano demasiado estrecho para cajones"], "Vão estreito demais para o gaveteiro (": ["Bay too narrow for the drawer stack (", "Vano demasiado estrecho para la cajonera ("], "Aba curta demais para o gaveteiro (mín. ~29 cm)": ["L return too short for the drawer stack (min. ~29 cm)", "Ala demasiado corta para la cajonera (mín. ~29 cm)"], "Gavetas dos dois lados precisam de 2+ colunas — usada 1 coluna de gavetas": ["Drawers on both sides need 2+ columns — using 1 drawer column", "Cajones a ambos lados necesitan 2+ columnas — se usa 1 columna de cajones"], "Largura pequena para gavetas dos dois lados com 60 cm livres para as pernas": ["Width too small for drawers on both sides with 60 cm of legroom", "Ancho pequeño para cajones a ambos lados con 60 cm libres para las piernas"], "Sem espaço para gavetas à esquerda fora do canto do L — aumente a largura": ["No room for left drawers outside the L corner — increase the width", "Sin espacio para cajones a la izquierda fuera de la esquina de la L — aumenta el ancho"], "Extras de bancada desativados no formato Ilha (lado dos bancos)": ["Workbench extras disabled in Island layout (seating side)", "Extras de banco desactivados en formato Isla (lado de los taburetes)"], "Extras de bancada desativados no formato Ilha": ["Workbench extras disabled in Island layout", "Extras de banco desactivados en formato Isla"], "Gavetas internas: mínimo 2": ["Inner drawers: minimum 2", "Cajones interiores: mínimo 2"], "Profundidade útil (": ["Usable depth (", "Profundidad útil ("], " cm) menor que a corrediça mínima de 25 cm": [" cm) is less than the shortest 25 cm slide", " cm) menor que la guía mínima de 25 cm"], "Lateral": ["Side panel", "Lateral"], "Lateral (perfil arcade)": ["Side panel (arcade profile)", "Lateral (perfil arcade)"], "Base": ["Bottom", "Base"], "Base inferior": ["Bottom panel", "Base inferior"], "Base (encaixada)": ["Bottom (inset)", "Base (encajada)"], "Base do gaveteiro": ["Drawer stack bottom", "Base de la cajonera"], "Rodapé frontal": ["Toe kick", "Zócalo frontal"], "Fundo": ["Back panel", "Fondo"], "Fundo (encaixado)": ["Back panel (inset)", "Fondo (encajado)"], "Fundo (base)": ["Bottom", "Fondo (base)"], "Fundo dentado": ["Finger-joint bottom", "Fondo dentado"], "Fundo de gaveta": ["Drawer bottom", "Fondo de cajón"], "Fundo do gaveteiro": ["Drawer stack back", "Fondo de la cajonera"], "Tampo": ["Top", "Encimera"], "Tampo (topo)": ["Top panel", "Techo"], "Tampo da aba (L)": ["L return top", "Encimera del ala (L)"], "Tampo superior": ["Top panel", "Tapa superior"], "Tampa": ["Lid", "Tapa"], "Tampa do baú": ["Chest lid", "Tapa del baúl"], "Tampa traseira": ["Back cover", "Tapa trasera"], "Prateleira": ["Shelf", "Estante"], "Prateleira interna": ["Inner shelf", "Estante interior"], "Prateleira inferior": ["Lower shelf", "Estante inferior"], "Prateleira inferior (encaixada)": ["Lower shelf (inset)", "Estante inferior (encajada)"], "Prateleira elevada": ["Riser shelf", "Estante elevada"], "Prateleira elevada (encaixada)": ["Riser shelf (inset)", "Estante elevada (encajada)"], "Maleiro (prateleira superior)": ["Top closet shelf", "Maletero (estante superior)"], "Divisória vertical": ["Vertical divider", "División vertical"], "Divisória (vão)": ["Bay divider", "División (vano)"], "Divisória horizontal (gaveteiro)": ["Horizontal divider (drawer stack)", "División horizontal (cajonera)"], "Divisória horizontal (sobre as gavetas)": ["Horizontal divider (above drawers)", "División horizontal (sobre los cajones)"], "Divisória transversal": ["Cross divider", "División transversal"], "Divisória longitudinal": ["Long divider", "División longitudinal"], "Painel lateral (encaixado)": ["Side panel (inset)", "Panel lateral (encajado)"], "Painel frontal": ["Front panel", "Panel frontal"], "Painel de comandos (inclinado)": ["Control panel (angled)", "Panel de mandos (inclinado)"], "Suporte do monitor (inclinado)": ["Monitor mount (angled)", "Soporte del monitor (inclinado)"], "Moldura inferior da marquise": ["Marquee lower bezel", "Moldura inferior de la marquesina"], "Marquise (frontal)": ["Marquee (front)", "Marquesina (frontal)"], "Travessa frontal": ["Front rail", "Travesaño frontal"], "Painel traseiro organizador": ["Rear pegboard organizer", "Panel trasero organizador"], "Painel traseiro organizador (encaixado)": ["Rear pegboard organizer (inset)", "Panel trasero organizador (encajado)"], "Painel de TV (parede)": ["TV panel (wall)", "Panel de TV (pared)"], "Ripa de fixação (parede)": ["Wall cleat", "Listón de fijación (pared)"], "Reforço da base": ["Base reinforcement", "Refuerzo de la base"], "Reforço da base (base dupla)": ["Base reinforcement (double base)", "Refuerzo de la base (base doble)"], "Porta de abrir": ["Hinged door", "Puerta abatible"], "Porta de correr": ["Sliding door", "Puerta corredera"], "Porta (embutida)": ["Inset door", "Puerta embutida"], "Frente de gaveta": ["Drawer front", "Frente de cajón"], "Frente interna de gaveta": ["Drawer box front", "Frente interior de cajón"], "Lateral de gaveta": ["Drawer side", "Lateral de cajón"], "Traseira de gaveta": ["Drawer back", "Trasera de cajón"], "Puxador": ["Handle", "Tirador"], "Lateral do gaveteiro": ["Drawer stack side", "Lateral de la cajonera"], "Lateral do gaveteiro suspenso": ["Hanging drawer unit side", "Lateral de la cajonera colgante"], "Pé lateral (painel)": ["Side leg (panel)", "Pata lateral (panel)"], "Pé intermédio (painel)": ["Middle leg (panel)", "Pata intermedia (panel)"], "Pé da aba (painel)": ["L return leg (panel)", "Pata del ala (panel)"], "Pé da aba": ["L return leg", "Pata del ala"], "Pé em Z (lateral recortada)": ["Z-leg (profiled side)", "Pata en Z (lateral recortado)"], "Pé em Z — braço superior": ["Z-leg — top arm", "Pata en Z — brazo superior"], "Pé em Z — base": ["Z-leg — foot", "Pata en Z — base"], "Pé em Z — diagonal": ["Z-leg — diagonal", "Pata en Z — diagonal"], "Pé (camada A)": ["Leg (layer A)", "Pata (capa A)"], "Pé (camada B)": ["Leg (layer B)", "Pata (capa B)"], "Pé (tábua A)": ["Leg (board A)", "Pata (tabla A)"], "Pé (tábua B)": ["Leg (board B)", "Pata (tabla B)"], "Pé / montante": ["Leg / post", "Pata / montante"], "Pé": ["Leg", "Pata"], "Saia traseira": ["Rear apron", "Faldón trasero"], "Saia da aba": ["L return apron", "Faldón del ala"], "Viga traseira": ["Rear beam", "Viga trasera"], "Viga frontal": ["Front beam", "Viga frontal"], "Montante traseiro": ["Rear upright", "Montante trasero"], "Montante do pórtico / prateleira": ["Gantry / shelf upright", "Montante del pórtico / estante"], "Viga do pórtico LED": ["LED gantry beam", "Viga del pórtico LED"], "Perfil LED (alumínio + fita)": ["LED profile (aluminium + strip)", "Perfil LED (aluminio + tira)"], "Travessa de apoio da prateleira": ["Shelf support rail", "Travesaño de apoyo de la estante"], "Braço da prateleira": ["Shelf arm", "Brazo de la estante"], "Quadro superior (frente/trás)": ["Top frame (front/back)", "Marco superior (frente/trasero)"], "Quadro superior (lateral)": ["Top frame (side)", "Marco superior (lateral)"], "Quadro da aba (lateral)": ["L return frame (side)", "Marco del ala (lateral)"], "Quadro da aba (topo)": ["L return frame (end)", "Marco del ala (extremo)"], "Quadro de apoio (frente/trás)": ["Support frame (front/back)", "Marco de apoyo (frente/trasero)"], "Quadro de apoio (lateral)": ["Support frame (side)", "Marco de apoyo (lateral)"], "Quadro do assento (frente/trás)": ["Seat frame (front/back)", "Marco del asiento (frente/trasero)"], "Quadro do assento (lateral)": ["Seat frame (side)", "Marco del asiento (lateral)"], "Travessa inferior (frente/trás)": ["Lower stretcher (front/back)", "Travesaño inferior (frente/trasero)"], "Travessa inferior (frente)": ["Lower stretcher (front)", "Travesaño inferior (frente)"], "Travessa inferior (trás)": ["Lower stretcher (back)", "Travesaño inferior (trasero)"], "Travessa inferior (lateral)": ["Lower stretcher (side)", "Travesaño inferior (lateral)"], "Travessa inferior da aba": ["L return lower stretcher", "Travesaño inferior del ala"], "Travessa intermédia (lateral)": ["Mid rail (side)", "Travesaño intermedio (lateral)"], "Travessa superior intermédia": ["Middle top rail", "Travesaño superior intermedio"], "Travessa apoio de pés": ["Footrest rail", "Travesaño reposapiés"], "Travessa estrutural do assento (frente/trás)": ["Seat apron rail (front/back)", "Travesaño estructural del asiento (frente/trasero)"], "Travessa estrutural do assento (lateral)": ["Seat apron rail (side)", "Travesaño estructural del asiento (lateral)"], "Assento": ["Seat", "Asiento"], "Assento (camada inferior)": ["Seat (lower layer)", "Asiento (capa inferior)"], "Assento (camada superior)": ["Seat (upper layer)", "Asiento (capa superior)"], "Assento com espigas": ["Seat with tenons", "Asiento con espigas"], "Encosto com espigas": ["Backrest with tenons", "Respaldo con espigas"], "Lateral perfilada (esquerda)": ["Profiled side (left)", "Lateral perfilado (izquierdo)"], "Lateral perfilada (direita)": ["Profiled side (right)", "Lateral perfilado (derecho)"], "Frente / trás": ["Front / back", "Frente / trasera"], "Topo com pega oval": ["End panel with oval hand hole", "Testero con asa ovalada"], "Topo dentado": ["Finger-joint end", "Testero dentado"], "Topo dentado com pega": ["Finger-joint end with hand hole", "Testero dentado con asa"], "Frente dentada": ["Finger-joint front", "Frente dentado"], "Traseira dentada": ["Finger-joint back", "Trasera dentada"], "Peça A (ranhura superior)": ["Part A (top slot)", "Pieza A (ranura superior)"], "Peça B (ranhura inferior)": ["Part B (bottom slot)", "Pieza B (ranura inferior)"], "Varão (cabideiro)": ["Closet rod", "Barra de colgar"], "Corrediças telescópicas ": ["Drawer slides (full-extension) ", "Guías telescópicas "], " (pares)": [" (pairs)", " (pares)"], "Padrão 35 mm / 25 kg": ["Standard 35 mm / 25 kg (55 lb)", "Estándar 35 mm / 25 kg"], "Reforçada 45 mm / 45 kg": ["Heavy-duty 45 mm / 45 kg (100 lb)", "Reforzada 45 mm / 45 kg"], "cabe na profundidade útil de ": ["fits the usable depth of ", "cabe en la profundidad útil de "], "Dobradiças caneco 35 mm": ["35 mm cup hinges (Euro hinges)", "Bisagras de cazoleta 35 mm"], "curva (porta embutida)": ["inset (full crank)", "acodada (puerta embutida)"], "reta (porta sobreposta)": ["full overlay", "recta (puerta superpuesta)"], "Puxadores": ["Handles", "Tiradores"], "Puxadores embutidos (concha)": ["Recessed finger pulls", "Tiradores embutidos (concha)"], "Kit de trilhos p/ porta de correr (sup.+inf.)": ["Sliding door track kit (top + bottom)", "Kit de rieles para puerta corredera (sup.+inf.)"], " cm de vão": [" cm opening", " cm de vano"], " portas": [" doors", " puertas"], "Cantoneiras L (fixação do tampo por baixo)": ["L-brackets (top fixed from below)", "Escuadras L (fijación de la encimera por debajo)"], "Cantoneiras L (painéis inclinados)": ["L-brackets (angled panels)", "Escuadras L (paneles inclinados)"], "Cantoneiras L reforçadas (avanço da ilha)": ["Heavy L-brackets (island overhang)", "Escuadras L reforzadas (voladizo de la isla)"], "4 parafusos 4,0×30 cada": ["4 screws 4.0×30 each", "4 tornillos 4,0×30 cada uno"], "Tapa-furos adesivos (cor da chapa)": ["Adhesive screw caps (panel colour)", "Tapatornillos adhesivos (color del tablero)"], "cabeças de parafuso à vista": ["visible screw heads", "cabezas de tornillo a la vista"], "Parafuso 3,5 × 14 mm": ["Screw 3.5 × 14 mm (#6 × ½\")", "Tornillo 3,5 × 14 mm"], "Parafuso 3,5 × 30 mm": ["Screw 3.5 × 30 mm (#6 × 1¼\")", "Tornillo 3,5 × 30 mm"], "Parafuso 4,0 × 30 mm": ["Screw 4.0 × 30 mm (#8 × 1¼\")", "Tornillo 4,0 × 30 mm"], "Parafuso 4,0 × 40 mm": ["Screw 4.0 × 40 mm (#8 × 1½\")", "Tornillo 4,0 × 40 mm"], "Parafuso 4,5 × 50 mm": ["Screw 4.5 × 50 mm (#10 × 2\")", "Tornillo 4,5 × 50 mm"], "Parafuso 4,5 × 60 mm": ["Screw 4.5 × 60 mm (#10 × 2½\")", "Tornillo 4,5 × 60 mm"], "Parafuso Auto-Brocante 4,2 × 32 mm": ["Self-drilling screw 4.2 × 32 mm (#8 × 1¼\")", "Tornillo autoperforante 4,2 × 32 mm"], " (estrutural · 1 a cada 18 cm de junta)": [" (structural · 1 every 18 cm of joint)", " (estructural · 1 cada 18 cm de unión)"], " (tampo / cantoneiras / frentes)": [" (top / brackets / fronts)", " (encimera / escuadras / frentes)"], " (corrediças e dobradiças)": [" (slides and hinges)", " (guías y bisagras)"], " (madeira sobre Metalon)": [" (wood onto steel tubing)", " (madera sobre tubo metálico)"], " + 10% reserva": [" + 10% spare", " + 10% de reserva"], "Abas de apoio soldadas (cantoneira 20×20, 4 cm)": ["Welded support tabs (20×20 angle, 4 cm)", "Pestañas de apoyo soldadas (ángulo 20×20, 4 cm)"], "apoio dos painéis encaixados": ["support for inset panels", "apoyo de los paneles encajados"], "Ponteiras / tampas plásticas p/ Metalon ": ["Plastic end caps for steel tube ", "Tapones plásticos para tubo "], "pontas abertas": ["open tube ends", "extremos abiertos"], "Primer anticorrosivo + esmalte (Metalon)": ["Anti-rust primer + enamel paint (steel)", "Imprimación anticorrosiva + esmalte (metal)"], "kit ~0,9 L cada": ["kit ~0.9 L each", "kit ~0,9 L cada uno"], "Arame MIG / eletrodos + discos de corte e desbaste": ["MIG wire / welding rods + cut-off and grinding discs", "Hilo MIG / electrodos + discos de corte y desbaste"], "consumíveis de serralharia": ["welding consumables", "consumibles de herrería"], "Cola Branca PVA D3 (encaixes CNC, resistente à humidade)": ["PVA wood glue D3 (CNC joints, moisture resistant)", "Cola blanca PVA D3 (encajes CNC, resistente a la humedad)"], "frasco 500 g · sem parafusos estruturais": ["500 g bottle · no structural screws", "frasco 500 g · sin tornillos estructurales"], "Cola branca PVA (montagem)": ["PVA wood glue (assembly)", "Cola blanca PVA (montaje)"], "frasco": ["bottle", "frasco"], "Cola Branca PVA D3 (nas espigas e cavidades)": ["PVA wood glue D3 (on tenons and mortises)", "Cola blanca PVA D3 (en espigas y cajas)"], "Sapatas niveladoras": ["Leveling feet", "Patas niveladoras"], "Sapatas niveladoras M8 (porca soldada no pé)": ["M8 leveling feet (nut welded into the leg)", "Patas niveladoras M8 (tuerca soldada en la pata)"], "Sapatas de feltro / niveladoras": ["Felt pads / leveling feet", "Fieltros / patas niveladoras"], "Sapatas de feltro": ["Felt pads", "Fieltros"], "Pés de feltro adesivos": ["Adhesive felt feet", "Fieltros adhesivos"], "Ponteiras plásticas / sapatas": ["Plastic end caps / feet", "Tapones plásticos / patas"], "Ponteiras plásticas para os pés": ["Plastic end caps for the legs", "Tapones plásticos para las patas"], "Rodízios giratórios (2 com travão)": ["Swivel casters (2 with brake)", "Ruedas giratorias (2 con freno)"], "parafusos 4,0×16 mm": ["4.0×16 mm screws", "tornillos 4,0×16 mm"], "Fechadura de armário": ["Cabinet lock", "Cerradura de armario"], "Fita LED 12 V branco neutro (+ perfil com difusor)": ["12 V neutral white LED strip (+ diffuser profile)", "Tira LED 12 V blanco neutro (+ perfil con difusor)"], "Fonte 12 V (dimensionar pela potência da fita)": ["12 V power supply (size it for the strip wattage)", "Fuente 12 V (dimensionar según la potencia de la tira)"], "Ganchos para painel perfurado (Ø6 mm)": ["Pegboard hooks (Ø6 mm)", "Ganchos para panel perforado (Ø6 mm)"], "Tubo varão Ø25 mm (cabideiro)": ["Ø25 mm closet rod tube", "Tubo barra de colgar Ø25 mm"], "Suportes de varão (flanges)": ["Closet rod flanges", "Soportes de barra (bridas)"], "2 por varão · parafuso 3,5×14 mm": ["2 per rod · 3.5×14 mm screw", "2 por barra · tornillo 3,5×14 mm"], "Kit de fixação à parede (anti-tombamento)": ["Wall anchoring kit (anti-tip)", "Kit de fijación a la pared (antivuelco)"], "Parafusos 5×60 mm + buchas S8 (parede)": ["5×60 mm screws + S8 wall plugs", "Tornillos 5×60 mm + tacos S8 (pared)"], "ripas do painel": ["panel cleats", "listones del panel"], "Suporte de TV VESA (conforme o modelo da TV)": ["VESA TV mount (to suit your TV)", "Soporte de TV VESA (según el modelo de TV)"], "Lixa grão 120 (ajuste das espigas)": ["120-grit sandpaper (tenon fitting)", "Lija grano 120 (ajuste de las espigas)"], "Dobradiças de baú": ["Chest hinges", "Bisagras de baúl"], "Compasso / limitador de tampa": ["Lid stay / support", "Compás / limitador de tapa"], "Base e Pés / Estrutura Inferior": ["Base & Legs / Lower Frame", "Base y Patas / Estructura Inferior"], " (Metalon)": [" (Steel Tubing)", " (Tubo Metálico)"], "Conferência da Estrutura": ["Frame Check", "Revisión de la Estructura"], "Conferência de Esquadro": ["Square Check", "Revisión de Escuadra"], "Laterais": ["Side Panels", "Laterales"], "Divisórias": ["Dividers", "Divisiones"], "Saias e Vigas": ["Aprons & Beams", "Faldones y Vigas"], "Caixa do Gaveteiro": ["Drawer Stack Carcass", "Caja de la Cajonera"], "Travessas da Estrutura": ["Frame Rails", "Travesaños de la Estructura"], "Laterais e Estrutura": ["Sides & Frame", "Laterales y Estructura"], "Prateleiras e Corrediças": ["Shelves & Drawer Slides", "Estantes y Guías Telescópicas"], "Prateleiras": ["Shelves", "Estantes"], "Caixas de Gaveta e Corrediças": ["Drawer Boxes & Slides", "Cajas de Cajón y Guías"], "Travessas e Reforços Superiores": ["Upper Rails & Reinforcements", "Travesaños y Refuerzos Superiores"], "Tampo Superior / Cobertura": ["Top / Worktop", "Encimera / Cubierta"], "Frentes de Gaveta": ["Drawer Fronts", "Frentes de Cajón"], "Portas de Correr": ["Sliding Doors", "Puertas Correderas"], "Pórtico LED": ["LED Gantry", "Pórtico LED"], "Prateleira Elevada": ["Riser Shelf", "Estante Elevada"], "Painel Organizador": ["Pegboard", "Panel Organizador"], "Varão": ["Closet Rod", "Barra de Colgar"], "Acabamentos": ["Finishing", "Acabados"], "Revisão Final, Esquadro e Acabamento": ["Final Check, Squaring & Finishing", "Revisión Final, Escuadra y Acabado"], "Preparar Peças": ["Prepare Parts", "Preparar Piezas"], "Encaixe da Base e Laterais": ["Fit Base & Sides", "Encaje de Base y Laterales"], "Encaixe em X": ["X Interlock", "Encaje en X"], "Assento / Estrutura": ["Seat / Structure", "Asiento / Estructura"], "Estrutura e Topos": ["Structure & Ends", "Estructura y Testeros"], "Esquadro (sem cola — desmontável)": ["Squaring (no glue — knock-down)", "Escuadra (sin cola — desmontable)"], "Colagem e Esquadro": ["Gluing & Squaring", "Encolado y Escuadra"], "Acabamento Final": ["Final Finishing", "Acabado Final"], "Laterais e Base": ["Sides & Base", "Laterales y Base"], "Painel Frontal": ["Front Panel", "Panel Frontal"], "Painel de Comandos": ["Control Panel", "Panel de Mandos"], "Monitor e Marquise": ["Monitor & Marquee", "Monitor y Marquesina"], "Fechamento e Tampa Traseira": ["Closing & Back Cover", "Cierre y Tapa Trasera"], "Travessa e Prateleira Interna": ["Rail & Inner Shelf", "Travesaño y Estante Interior"], "Tampo, Tampa Traseira e Porta": ["Top, Back Cover & Door", "Techo, Tapa Trasera y Puerta"], "Base e Laterais": ["Base & Sides", "Base y Laterales"], "Reforço da Base": ["Base Reinforcement", "Refuerzo de la Base"], "Fundo e Passa-cabos": ["Back Panel & Cable Holes", "Fondo y Pasacables"], "Tampo e Rodízios": ["Top & Casters", "Techo y Ruedas"], "Corte e solde a estrutura de Metalon ": ["Cut and weld the steel tubing frame ", "Corta y suelda la estructura de tubo metálico "], ". Ponteie, confira o esquadro (90°) e as diagonais e só depois solde tudo. ": [". Tack-weld first, check square (90°) and the diagonals, then do the full welds. ", ". Puntea, comprueba la escuadra (90°) y las diagonales y solo después suelda todo. "], "Monte em madeira: ": ["Assemble in wood: ", "Monta en madera: "], "Fixe ": ["Attach ", "Fija "], ". Confira o esquadro (90°): as duas diagonais têm de dar a mesma medida.": [". Check square (90°): both diagonals must measure the same.", ". Comprueba la escuadra (90°): ambas diagonales deben medir lo mismo."], "Sem peças novas nesta etapa: confira medidas e esquadro antes de começar.": ["No new parts in this step: check dimensions and square before starting.", "Sin piezas nuevas en esta etapa: comprueba medidas y escuadra antes de empezar."], "Sem peças novas nesta etapa: confira o esquadro e aperte os parafusos da estrutura antes de seguir.": ["No new parts in this step: check square and tighten the frame screws before continuing.", "Sin piezas nuevas en esta etapa: comprueba la escuadra y aprieta los tornillos antes de seguir."], "Instale ": ["Install ", "Instala "], " prateleiras": [" shelves", " estantes"], " prateleira": [" shelf", " estante"], " (incluindo o maleiro)": [" (including the top closet shelf)", " (incluido el maletero)"], "Monte ": ["Build ", "Monta "], " caixas de gaveta e fixe as corrediças telescópicas nas marcas.": [" drawer boxes and mount the drawer slides on the marks.", " cajas de cajón y fija las guías telescópicas en las marcas."], " caixa de gaveta e fixe as corrediças telescópicas nas marcas.": [" drawer box and mount the drawer slides on the marks.", " caja de cajón y fija las guías telescópicas en las marcas."], "Sem prateleiras, gavetas ou travessas neste modelo: confira o aperto e o esquadro antes de fixar o tampo.": ["No shelves, drawers or rails in this model: check tightness and square before fitting the top.", "Sin estantes, cajones ni travesaños en este modelo: comprueba el apriete y la escuadra antes de fijar la encimera."], " (avançado 30 cm para os bancos)": [" (30 cm overhang for stools)", " (voladizo de 30 cm para taburetes)"], " sobre a estrutura de Metalon, por baixo, com auto-brocantes.": [" onto the steel tubing frame from below with self-drilling screws.", " sobre la estructura de tubo metálico, por debajo, con tornillos autoperforantes."], " por baixo (cantoneiras e parafusos 4,0×30 mm, sem atravessar a face de cima).": [" from below (L-brackets and 4.0×30 mm screws, never through the top face).", " por debajo (escuadras y tornillos 4,0×30 mm, sin atravesar la cara superior)."], "Sem tampo nesta etapa: confira esquadro e nível.": ["No top in this step: check square and level.", "Sin encimera en esta etapa: comprueba escuadra y nivel."], ". No fim, regule folgas de 3 mm e confira nível e esquadro.": [". Finally, adjust the 3 mm gaps and check level and square.", ". Al final, regula holguras de 3 mm y comprueba nivel y escuadra."], "Revise o móvel completo: aperte todos os parafusos, aplique os tapa-furos, confira esquadro e nível, lixe as arestas e limpe.": ["Check the whole piece: tighten every screw, fit the screw caps, check square and level, sand the edges and clean up.", "Revisa el mueble completo: aprieta todos los tornillos, coloca los tapatornillos, comprueba escuadra y nivel, lija los cantos y limpia."], "Separe as peças pelo plano de corte, lixe as arestas e as cavidades (grão 120) e teste cada encaixe a seco. Comece por: ": ["Sort the parts using the cut list, sand the edges and mortises (120 grit) and dry-fit every joint. Start with: ", "Separa las piezas según la lista de cortes, lija los cantos y las cajas (grano 120) y prueba cada encaje en seco. Empieza por: "], "Encaixe ": ["Fit ", "Encaja "], " nas cavidades da lateral esquerda.": [" into the mortises of the left side.", " en las cajas del lateral izquierdo."], " por cima da peça A, ranhura contra ranhura, a 90°.": [" over part A, slot into slot, at 90°.", " sobre la pieza A, ranura contra ranura, a 90°."], " nos dentes do fundo.": [" into the bottom's fingers.", " en los dientes del fondo."], "Confira se todas as espigas entram sem forçar; ajuste com lixa se necessário.": ["Make sure every tenon goes in without forcing; adjust with sandpaper if needed.", "Comprueba que todas las espigas entran sin forzar; ajusta con lija si hace falta."], " pelas espigas.": [" by its tenons.", " por las espigas."], " fechando a estrutura.": [" to close the structure.", " cerrando la estructura."], "Confira se o encaixe ficou a 90° e se não há folgas nem rangidos.": ["Check the joint is at 90° with no play or creaking.", "Comprueba que el encaje quedó a 90° y sin holguras ni crujidos."], "Não use cola: o cavalete é desmontável. Confira se as duas peças ficam a 90°, sem folga e apoiadas nas 4 pernas.": ["Do not glue: the sawhorse is knock-down. Check both parts sit at 90°, with no play and on all 4 legs.", "No uses cola: el caballete es desmontable. Comprueba que las dos piezas quedan a 90°, sin holgura y apoyadas en las 4 patas."], " por cima de todas as espigas. ": [" over all the tenons. ", " sobre todas las espigas. "], "Passe Cola PVA D3 nas espigas/dentes, aperte com grampos, confira o esquadro (90°) medindo as diagonais e deixe secar 30 min.": ["Apply D3 PVA glue to the tenons/fingers, clamp, check square (90°) by measuring the diagonals and let it dry for 30 min.", "Aplica cola PVA D3 en espigas/dientes, aprieta con sargentos, comprueba la escuadra (90°) midiendo las diagonales y deja secar 30 min."], "Lixe os cantos e as ranhuras (grão 180) e aplique verniz ou óleo — sem cola, para poder desmontar.": ["Sand the corners and slots (180 grit) and apply varnish or oil — no glue, so it can be taken apart.", "Lija las esquinas y las ranuras (grano 180) y aplica barniz o aceite — sin cola, para poder desmontarlo."], "Lixe os cantos e as juntas (grão 180), remova o excesso de cola e aplique verniz ou óleo.": ["Sand the corners and joints (180 grit), remove glue squeeze-out and apply varnish or oil.", "Lija las esquinas y las uniones (grano 180), retira el exceso de cola y aplica barniz o aceite."], " Vista final do móvel completo.": [" Final view of the finished piece.", " Vista final del mueble completo."], "Metalon: corte no ângulo da lista (90° ou 45°), ponteie cada canto, confira o esquadro (90°) e as diagonais e só depois solde tudo. Desbaste e aplique primer.": ["Steel tubing: cut at the listed angle (90° or 45°), tack-weld each corner, check square (90°) and the diagonals, then do the full welds. Grind and prime.", "Tubo metálico: corta en el ángulo de la lista (90° o 45°), puntea cada esquina, comprueba la escuadra (90°) y las diagonales y solo después suelda todo. Desbasta y aplica imprimación."], "Encaixe CNC: teste primeiro a seco. Depois passe Cola PVA D3 nas espigas/dentes e cavidades, encaixe com martelo de borracha e prenda com grampos por 30 min. Limpe o excesso de cola com pano húmido.": ["CNC joinery: dry-fit first. Then apply D3 PVA glue to tenons/fingers and mortises, tap together with a rubber mallet and clamp for 30 min. Wipe off squeeze-out with a damp cloth.", "Encaje CNC: prueba primero en seco. Después aplica cola PVA D3 en espigas/dientes y cajas, encaja con mazo de goma y sujeta con sargentos 30 min. Limpia el exceso de cola con un paño húmedo."], "Esquadro: monte sobre superfície plana e confira os 90° com o esquadro metálico — as duas diagonais têm de dar a mesma medida. Pré-furo com broca 3 mm, centrado na espessura (a ": ["Square: assemble on a flat surface and check 90° with a steel square — both diagonals must measure the same. Pre-drill with a 3 mm bit, centred on the panel edge (", "Escuadra: monta sobre una superficie plana y comprueba los 90° con la escuadra metálica — ambas diagonales deben medir lo mismo. Pretaladra con broca de 3 mm, centrado en el espesor (a "], " mm da face), antes de cada parafuso.": [" mm from the face) before every screw.", " mm de la cara) antes de cada tornillo."], "Tampo: apoie-o virado para baixo sobre uma manta, centre a estrutura por cima e fixe por baixo com cantoneiras L e parafuso 4,0×30 mm (nunca atravesse o tampo).": ["Top: lay it face-down on a blanket, centre the frame on it and fix from below with L-brackets and 4.0×30 mm screws (never through the top).", "Encimera: apóyala boca abajo sobre una manta, centra la estructura encima y fija por debajo con escuadras L y tornillo 4,0×30 mm (nunca atravieses la encimera)."], "Madeira no Metalon: fixe por baixo/por dentro com auto-brocante 4,2×32 mm, sem pré-furo no metal.": ["Wood onto steel: fix from below/inside with 4.2×32 mm self-drilling screws, no pilot hole needed in the steel.", "Madera sobre metal: fija por debajo/por dentro con autoperforante 4,2×32 mm, sin pretaladrar el metal."], "Caixas de gaveta: cole e aparafuse as laterais à frente interna e à traseira, aparafuse o fundo por baixo e confira as diagonais da caixa.": ["Drawer boxes: glue and screw the sides to the box front and back, screw the bottom on from below and check the box diagonals.", "Cajas de cajón: encola y atornilla los laterales al frente interior y a la trasera, atornilla el fondo por debajo y comprueba las diagonales de la caja."], "Revisão do móvel completo: aperte todos os parafusos, aplique os tapa-furos, confira esquadro (diagonais iguais), nível e folgas.": ["Full check: tighten every screw, fit the screw caps, check square (equal diagonals), level and gaps.", "Revisión del mueble completo: aprieta todos los tornillos, coloca los tapatornillos, comprueba escuadra (diagonales iguales), nivel y holguras."], "Confira o esquadro e o aperto antes de seguir.": ["Check square and tightness before continuing.", "Comprueba la escuadra y el apriete antes de seguir."], "Portas: furo do caneco Ø35 mm a 22,5 mm da borda (já no DXF), ": ["Doors: Ø35 mm hinge cup hole 22.5 mm from the edge (already in the DXF), ", "Puertas: agujero de cazoleta Ø35 mm a 22,5 mm del canto (ya en el DXF), "], " dobradiças por porta. Regule a folga de 3 mm pelos parafusos de ajuste da dobradiça.": [" hinges per door. Set the 3 mm gap with the hinge adjustment screws.", " bisagras por puerta. Regula la holgura de 3 mm con los tornillos de ajuste de la bisagra."], "Trilhos das gavetas: marque com esquadro a base de cada corrediça a ": ["Drawer slides: with a square, mark the bottom of each slide at ", "Guías de los cajones: marca con la escuadra la base de cada guía a "], " para ": [" to ", " a "], "Frentes de gaveta: fixe por dentro da caixa com 4 parafusos 4,0×30 mm, usando calços de 3 mm para manter a folga entre frentes.": ["Drawer fronts: fix from inside the box with 4 screws 4.0×30 mm, using 3 mm spacers to keep the gap between fronts.", "Frentes de cajón: fija desde dentro de la caja con 4 tornillos 4,0×30 mm, usando calzos de 3 mm para mantener la holgura entre frentes."], "Gavetas: caixa ": ["Drawers: box ", "Cajones: caja "], " cm mais estreita que o vão (": [" cm narrower than the opening (", " cm más estrecha que el hueco ("], " cm). Corrediça comercial de ": [" cm). Standard slide length ", " cm). Guía comercial de "], "Portas de correr: fixe os trilhos superior e inferior alinhados a prumo; monte primeiro a porta de trás e depois a da frente.": ["Sliding doors: fit the top and bottom tracks plumb and aligned; hang the rear door first, then the front one.", "Puertas correderas: fija los rieles superior e inferior alineados a plomo; monta primero la puerta trasera y después la delantera."], "Portas de correr: trilhos alinhados a prumo; portas alternadas no trilho da frente e de trás, com 3 cm de sobreposição.": ["Sliding doors: tracks plumb; doors alternate between the front and rear track with 3 cm overlap.", "Puertas correderas: rieles a plomo; puertas alternadas en el riel delantero y trasero, con 3 cm de solape."], "Varão: eixo a ": ["Closet rod: centreline at ", "Barra de colgar: eje a "], " cm do chão (6 cm abaixo do maleiro), centrado na profundidade útil. Maleiro a ": [" cm from the floor (6 cm below the top shelf), centred in the usable depth. Top shelf at ", " cm del suelo (6 cm por debajo del maletero), centrada en la profundidad útil. Maletero a "], " cm do chão.": [" cm from the floor.", " cm del suelo."], "Nichos abertos: furo passa-cabos Ø60 mm no fundo de cada nicho (já no DXF), a 8 cm da base — passe os cabos antes de encostar à parede.": ["Open cubbies: Ø60 mm cable hole in the back of each cubby (already in the DXF), 8 cm above the bottom — route the cables before pushing it against the wall.", "Nichos abiertos: pasacables Ø60 mm en el fondo de cada nicho (ya en el DXF), a 8 cm de la base — pasa los cables antes de arrimarlo a la pared."], "Pés: cole as duas camadas de cada pé, vire o móvel de barriga para cima sobre uma manta e fixe os pés a 5 cm das bordas.": ["Legs: glue the two layers of each leg, turn the unit upside down on a blanket and fix the legs 5 cm in from the edges.", "Patas: encola las dos capas de cada pata, pon el mueble boca arriba sobre una manta y fija las patas a 5 cm de los bordes."], "Painel de TV: fixe primeiro as ripas na parede com nível (8 cm acima do tampo), depois aparafuse o painel às ripas por trás. Passa-cabos Ø60 mm no centro da TV e junto ao tampo.": ["TV panel: first fix the cleats to the wall with a level (8 cm above the top), then screw the panel to the cleats from behind. Ø60 mm cable holes at the TV centre and just above the top.", "Panel de TV: fija primero los listones a la pared con nivel (8 cm sobre la encimera) y luego atornilla el panel a los listones por detrás. Pasacables Ø60 mm en el centro de la TV y junto a la encimera."], "Deite a lateral esquerda com as cavidades para cima. Lixe levemente (grão 120) as arestas das cavidades.": ["Lay the left side down with the mortises facing up. Lightly sand (120 grit) the mortise edges.", "Tumba el lateral izquierdo con las cajas hacia arriba. Lija suavemente (grano 120) los cantos de las cajas."], "Encaixe a lateral direita por cima de todas as espigas ao mesmo tempo, batendo com martelo de borracha alternadamente nos cantos.": ["Fit the right side over all the tenons at once, tapping the corners alternately with a rubber mallet.", "Encaja el lateral derecho sobre todas las espigas a la vez, golpeando alternadamente las esquinas con un mazo de goma."], "Grelha: monte primeiro as divisórias transversais (de frente a trás) e depois encaixe as longitudinais entre elas, 2 cm abaixo da borda.": ["Grid: fit the cross dividers first (front to back), then the long dividers between them, 2 cm below the rim.", "Rejilla: monta primero las divisiones transversales (de delante a atrás) y luego encaja las longitudinales entre ellas, 2 cm por debajo del borde."], "Tampa: alinhe à traseira, fixe as 2 dobradiças a 8 cm de cada ponta e o compasso no topo para a tampa não cair.": ["Lid: align it with the back, fit the 2 hinges 8 cm from each end and the lid stay on the end so the lid can't slam.", "Tapa: alinéala con la trasera, fija las 2 bisagras a 8 cm de cada extremo y el compás en el testero para que la tapa no caiga."], "Gavetas internas: 3,5 cm extra descontados na largura e frentes recuadas para não baterem nas dobradiças/portas.": ["Inner drawers: extra 3.5 cm deducted from the width and fronts set back so they clear the hinges/doors.", "Cajones interiores: 3,5 cm extra descontados del ancho y frentes retrasados para no chocar con las bisagras/puertas."], "Formato em L: módulo de retorno com ": ["L layout: return module of ", "Formato en L: módulo de retorno de "], " cm. No canto, use dobradiça de 165° (ou porta de correr) na porta junto ao módulo de retorno.": [" cm. At the corner, use a 165° hinge (or a sliding door) on the door next to the return module.", " cm. En la esquina, usa bisagra de 165° (o puerta corredera) en la puerta junto al módulo de retorno."], "Gavetas do lado direito no \"L\": ficam na ponta do módulo de retorno, longe do canto.": ["Right-hand drawers in the \"L\": placed at the far end of the return module, away from the corner.", "Cajones del lado derecho en la \"L\": quedan en el extremo del módulo de retorno, lejos de la esquina."], "Gaveteiro direito no \"L\": fica no fim da aba, encostado ao pé da aba, com as frentes viradas para dentro — o canto interno fica livre.": ["Right drawer stack in the \"L\": at the end of the return, against the return leg, fronts facing inwards — the inner corner stays clear.", "Cajonera derecha en la \"L\": queda al final del ala, junto a la pata del ala, con los frentes hacia dentro — la esquina interior queda libre."], "Pórtico LED: 60 cm acima do tampo. Passe o cabo da fita pelo montante/perfil e use fonte com fusível.": ["LED gantry: 60 cm above the top. Run the strip cable through the upright/profile and use a fused power supply.", "Pórtico LED: 60 cm sobre la encimera. Pasa el cable de la tira por el montante/perfil y usa una fuente con fusible."], "Painel organizador com furação Ø6 mm a cada 50 mm (pegboard).": ["Pegboard with Ø6 mm holes every 50 mm.", "Panel organizador con agujeros Ø6 mm cada 50 mm (pegboard)."], "Pés em Z: a diagonal leva corte a ": ["Z-legs: the diagonal is cut at ", "Patas en Z: la diagonal lleva un corte a "], "° nas duas pontas (copie o ângulo no esquadro móvel).": ["° at both ends (transfer the angle with a sliding bevel).", "° en ambos extremos (copia el ángulo con la falsa escuadra)."], "° (real)": ["° (true angle)", "° (ángulo real)"], "Fundo com 3 furos Ø60 mm para passagem de cabos e ventilação.": ["Back panel with 3 Ø60 mm holes for cables and ventilation.", "Fondo con 3 agujeros Ø60 mm para cables y ventilación."], "Painéis inclinados: cortar topos em chanfro (ângulo do perfil) ou conferir na montagem. Furos: joystick Ø28 mm, botões Ø30 mm.": ["Angled panels: bevel the ends to the profile angle or trim at assembly. Holes: joystick Ø28 mm, buttons Ø30 mm.", "Paneles inclinados: cortar los extremos en bisel (ángulo del perfil) o ajustar en el montaje. Agujeros: joystick Ø28 mm, botones Ø30 mm."], "Ranhuras com ": ["Slots of ", "Ranuras de "], " mm (espessura + 0,5 mm de folga). Sem parafusos.": [" mm (thickness + 0.5 mm clearance). No screws.", " mm (espesor + 0,5 mm de holgura). Sin tornillos."], "Encaixes tipo quebra-cabeça: espigas com a espessura exata da chapa (": ["Puzzle-style joints: tenons exactly the sheet thickness (", "Encajes tipo rompecabezas: espigas con el espesor exacto del tablero ("], " mm) e cavidades com +0,2 mm de folga total. Assento a ": [" mm) and mortises with +0.2 mm total clearance. Seat at ", " mm) y cajas con +0,2 mm de holgura total. Asiento a "], "Pegas ovais ": ["Oval hand holes ", "Asas ovaladas "], " cm nos topos (camada FUROS do DXF).": [" cm on the ends (DXF FUROS layer).", " cm en los testeros (capa FUROS del DXF)."], "Dentes de ": ["Fingers of ", "Dientes de "], " mm (cerca de 3× a espessura), profundidade = espessura (": [" mm (about 3× the thickness), depth = thickness (", " mm (unas 3× el espesor), profundidad = espesor ("], " mm). Na CNC use fresa de até 6 mm e faça \"dog-bone\" nos cantos internos se a fresa deixar raio.": [" mm). On the CNC use a bit of 6 mm or less and add \"dog-bone\" relief to inside corners if the bit leaves a radius.", " mm). En la CNC usa fresa de hasta 6 mm y haz \"dog-bone\" en las esquinas interiores si la fresa deja radio."], " — Metalon ": [" — steel tube ", " — tubo "], " cm, corte ": [" cm, cut ", " cm, corte "], " (ferragem)": [" (hardware)", " (herraje)"], " (MAIOR QUE A CHAPA)": [" (LARGER THAN THE SHEET)", " (MAYOR QUE EL TABLERO)"], " e ": [" and ", " y "], "A gerar o manual PDF…": ["Generating PDF manual…", "Generando el manual PDF…"], "Aparafusadora (bits PH2)": ["Drill/driver (PH2 bits)", "Atornillador (puntas PH2)"], "Barra": ["Bar", "Barra"], "Barras de 6 m a comprar": ["6 m bars to buy", "Barras de 6 m a comprar"], "Broca 3 mm (pré-furo)": ["3 mm drill bit (pilot holes)", "Broca 3 mm (pretaladro)"], "Broca de caneco Ø35 mm (se não usar CNC)": ["Ø35 mm Forstner bit (if not using CNC)", "Broca de cazoleta Ø35 mm (si no usas CNC)"], "COMO MONTAR (GUIA PARA INICIANTES)": ["HOW TO ASSEMBLE (BEGINNER'S GUIDE)", "CÓMO MONTAR (GUÍA PARA PRINCIPIANTES)"], "Cola PVA D3 + pincel": ["D3 PVA glue + brush", "Cola PVA D3 + pincel"], "Corte": ["Cut", "Corte"], "DXF exportado: ": ["DXF exported: ", "DXF exportado: "], " peças em ": [" parts on ", " piezas en "], " chapa(s)": [" sheet(s)", " tablero(s)"], " maior(es) que a chapa": [" larger than the sheet", " mayor(es) que el tablero"], "Erro ao gerar PDF: ": ["Error generating PDF: ", "Error al generar el PDF: "], "Esquadro magnético de soldar": ["Magnetic welding square", "Escuadra magnética de soldar"], "Esquadro metálico": ["Steel square", "Escuadra metálica"], "FERRAMENTAS NECESSÁRIAS": ["TOOLS REQUIRED", "HERRAMIENTAS NECESARIAS"], "Fita de borda": ["Edge banding", "Tapacantos"], "Fita métrica": ["Tape measure", "Cinta métrica"], "Grampos / sargentos": ["Clamps", "Sargentos / prensas"], "Item": ["Item", "Artículo"], "Já montadas": ["Already assembled", "Ya montadas"], "Lápis de carpinteiro": ["Carpenter's pencil", "Lápiz de carpintero"], "Manual PDF gerado ✔": ["PDF manual generated ✔", "Manual PDF generado ✔"], "Manual de montagem · ": ["Assembly manual · ", "Manual de montaje · "], "Martelo de borracha": ["Rubber mallet", "Mazo de goma"], "Medidas de corte da madeira já descontam a espessura da chapa (": ["Wood cut sizes already account for the sheet thickness (", "Las medidas de corte de la madera ya descuentan el espesor del tablero ("], " e a largura dos tubos de Metalon (painéis encaixados).": [" and the steel tube width (inset panels).", " y el ancho de los tubos metálicos (paneles encajados)."], " Peças recortadas: medida = retângulo envolvente.": [" Profiled parts: size = bounding rectangle.", " Piezas recortadas: medida = rectángulo envolvente."], "Metalon: quadro superior com cantos a 45° (comprimento externo); pés e travessas a 90°. Tampo apoiado sobre o quadro (medida cheia). Diagonais medidas pela linha de centro.": ["Steel tubing: top frame mitred at 45° (outside length); legs and rails cut at 90°. Top sits on the frame (full size). Diagonals measured on the centreline.", "Tubo metálico: marco superior con esquinas a 45° (longitud exterior); patas y travesaños a 90°. Encimera apoyada sobre el marco (medida completa). Diagonales medidas por la línea central."], "Metalon (tubo quadrado/retangular)": ["Square/rectangular steel tubing", "Tubo metálico (cuadrado/rectangular)"], "Máquina de solda (MIG ou elétrodo)": ["Welder (MIG or stick)", "Soldadora (MIG o electrodo)"], "Móvel completo (revisão)": ["Complete piece (review)", "Mueble completo (revisión)"], "Nenhum parafuso neste passo.": ["No screws in this step.", "Ningún tornillo en este paso."], "Nível de bolha (trilhos)": ["Spirit level (slides)", "Nivel de burbuja (guías)"], "O 3D não carregou — sem imagens para o manual.": ["3D did not load — no images for the manual.", "El 3D no cargó — sin imágenes para el manual."], "Obs.": ["Notes", "Obs."], "PARAFUSOS & FERRAGENS DESTE PASSO": ["SCREWS & HARDWARE FOR THIS STEP", "TORNILLOS Y HERRAJES DE ESTE PASO"], "PEÇAS DESTE PASSO": ["PARTS FOR THIS STEP", "PIEZAS DE ESTE PASO"], "Passo ": ["Step ", "Paso "], "Perfil": ["Profile", "Perfil"], "Peça": ["Part", "Pieza"], "Peças deste passo (destacadas): ": ["Parts in this step (highlighted): ", "Piezas de este paso (resaltadas): "], "Peças novas deste passo": ["New parts in this step", "Piezas nuevas de este paso"], "Qtd": ["Qty", "Cant."], "Sem peças novas nesta etapa — conferência de esquadro e aperto.": ["No new parts in this step — check square and tightness.", "Sin piezas nuevas en esta etapa — revisión de escuadra y apriete."], "Sem peças novas nesta etapa.": ["No new parts in this step.", "Sin piezas nuevas en esta etapa."], "Sem peças novas — móvel completo destacado para a revisão final.": ["No new parts — whole piece highlighted for the final check.", "Sin piezas nuevas — mueble completo resaltado para la revisión final."], "Sem peças novas — revisão do móvel completo (destacado a laranja).": ["No new parts — check of the whole piece (highlighted in orange).", "Sin piezas nuevas — revisión del mueble completo (resaltado en naranja)."], "Serra copo Ø60 mm (passa-cabos)": ["Ø60 mm hole saw (cable holes)", "Sierra de copa Ø60 mm (pasacables)"], "Serra de esquadria p/ metal ou rebarbadora": ["Metal chop saw or angle grinder", "Tronzadora de metal o amoladora"], "Total de tubo": ["Total tubing", "Total de tubo"], "Use ◀ ▶ para ver a montagem peça por peça (Passo 1 a 5). Arraste para girar, pinça/scroll para zoom.": ["Use ◀ ▶ to see the assembly part by part (Step 1 to 5). Drag to rotate, pinch/scroll to zoom.", "Usa ◀ ▶ para ver el montaje pieza por pieza (Paso 1 a 5). Arrastra para girar, pellizca/desplaza para hacer zoom."], "Vista completa — ": ["Complete view — ", "Vista completa — "], "aproveitamento com 3 mm de serra": ["optimised with 3 mm saw kerf", "aprovechamiento con 3 mm de corte"], "inclui +10%": ["includes +10%", "incluye +10%"], "por área · ": ["by area · ", "por área · "], " no layout DXF": [" in the DXF layout", " en el diseño DXF"], "Área +15% perda": ["Area +15% waste", "Área +15% desperdicio"], "Área líquida": ["Net area", "Área neta"], "… (+ ver plano de corte na página 1)": ["… (+ see cut list on page 1)", "… (+ ver lista de cortes en la página 1)"], " peças de madeira": [" wood parts", " piezas de madera"], " cortes de Metalon": [" steel tube cuts", " cortes de tubo"], " cortes": [" cuts", " cortes"], "contorno CNC": ["CNC outline", "contorno CNC"], " (contorno CNC)": [" (CNC outline)", " (contorno CNC)"], " furos": [" holes", " agujeros"], " peça(s) maior(es) que a chapa padrão — precisa de emenda ou chapa maior.": [" part(s) larger than the standard sheet — needs a joint or a larger sheet.", " pieza(s) mayor(es) que el tablero estándar — necesita empalme o un tablero mayor."], "Não foi possível carregar o Three.js (sem internet?).": ["Could not load Three.js (no internet?).", "No se pudo cargar Three.js (¿sin internet?)."], "jsPDF não carregou — verifique a ligação à internet.": ["jsPDF did not load — check your internet connection.", "jsPDF no cargó — revisa tu conexión a internet."], "Vista final": ["Final view", "Vista final"], "Chapas": ["Sheets", "Tableros"], "Fita": ["Banding", "Tapacantos"], "Compr.": ["Length", "Largo"], "Larg.": ["Width", "Ancho"], "Esp.": ["Thk.", "Esp."], "Total": ["Total", "Total"], "Barras de 6 m": ["6 m bars", "Barras de 6 m"], "Manual de montagem": ["Assembly manual", "Manual de montaje"], "Metalon": ["Steel Tubing", "Tubo Metálico"], "Madeira": ["Wood", "Madera"], "Métrico (cm / mm)": ["Metric (cm / mm)", "Métrico (cm / mm)"], "Imperial (polegadas)": ["Imperial (inches)", "Imperial (pulgadas)"], "Idioma": ["Language", "Idioma"], "Unidades": ["Units", "Unidades"], "Os valores em polegadas são convertidos para cm nos cálculos; o DXF sai sempre em mm para a CNC.": ["Inch values are converted to cm for calculations; the DXF is always exported in mm for the CNC.", "Los valores en pulgadas se convierten a cm para los cálculos; el DXF siempre sale en mm para la CNC."], " acima da base interna, recuada 2 mm da borda frontal. Caixa da gaveta = vão - ": [" above the inner bottom, set back 2 mm from the front edge. Drawer box = opening - ", " sobre la base interior, retrasada 2 mm del canto frontal. Caja del cajón = hueco - "], " cm para ": [" cm to ", " cm a "], "Fixe as duas laterais em perfil à base.": ["Attach both profiled side panels to the base.", "Fija los dos laterales perfilados a la base."], "Instale o painel frontal inferior.": ["Install the lower front panel.", "Instala el panel frontal inferior."], "Monte o painel de comandos inclinado (já furado para joysticks e botões).": ["Fit the angled control panel (already drilled for joysticks and buttons).", "Monta el panel de mandos inclinado (ya taladrado para joysticks y botones)."], "Instale o suporte inclinado do monitor e a moldura da marquise.": ["Install the angled monitor mount and the marquee bezel.", "Instala el soporte inclinado del monitor y la moldura de la marquesina."], "Feche com a marquise, o tampo superior e a tampa traseira.": ["Close it up with the marquee, the top panel and the back cover.", "Cierra con la marquesina, la tapa superior y la tapa trasera."], "Instale a travessa frontal e a prateleira interna do armário.": ["Install the front rail and the cabinet inner shelf.", "Instala el travesaño frontal y la estante interior del armario."], "Monte o painel de comandos inclinado (furado).": ["Fit the angled control panel (pre-drilled).", "Monta el panel de mandos inclinado (taladrado)."], "Instale suporte do monitor, moldura e marquise.": ["Install the monitor mount, bezel and marquee.", "Instala el soporte del monitor, la moldura y la marquesina."], "Feche com tampo, tampa traseira e a porta do armário inferior.": ["Close with the top, back cover and the lower cabinet door.", "Cierra con el techo, la tapa trasera y la puerta del armario inferior."], "Fixe a base inferior às duas laterais.": ["Attach the bottom panel to both sides.", "Fija la base inferior a los dos laterales."], "Coloque o reforço da base (base dupla).": ["Fit the base reinforcement (double base).", "Coloca el refuerzo de la base (base doble)."], "Instale as prateleiras.": ["Install the shelves.", "Instala las estantes."], "Feche o fundo (com passagens de cabos).": ["Fit the back panel (with cable holes).", "Cierra el fondo (con pasacables)."], "Fixe o tampo e instale os rodízios.": ["Attach the top and fit the casters.", "Fija el techo e instala las ruedas."]};
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
+let LANG = LS.get('cfp_lang');
+if (!['pt', 'en', 'es'].includes(LANG)) {
+  const n = (navigator.language || 'pt').toLowerCase();
+  LANG = n.startsWith('en') ? 'en' : n.startsWith('es') ? 'es' : 'pt';
+  LS.set('cfp_lang', LANG);
+}
+let UNITS = LS.get('cfp_units');
+if (!['metric', 'in'].includes(UNITS)) { UNITS = (navigator.language || '').toLowerCase() === 'en-us' ? 'in' : 'metric'; LS.set('cfp_units', UNITS); }
+const isIn = () => UNITS === 'in';
+const TR_RE = new RegExp(Object.keys(DICT).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+const LET = /[A-Za-zÀ-ÿ]/;
+// polegadas com fração de 1/16 (padrão de marcenaria nos EUA)
+function inFr(v) {
+  const neg = v < 0; v = Math.abs(v); const t = Math.round(v * 16), w = Math.floor(t / 16); let n = t % 16, d = 16;
+  while (n && n % 2 === 0) { n /= 2; d /= 2; }
+  return (neg ? '-' : '') + (n ? (w ? w + ' ' : '') + n + '/' + d : String(w)) + '"';
+}
+function cmToInText(s) {
+  return s.replace(/(\d+(?:[.,]\d+)?)((?:\s?(?:×|\/)\s?\d+(?:[.,]\d+)?)*)\s?cm\b/g, (m, a, rest) => {
+    const conv = x => inFr(parseFloat(x.replace(',', '.')) / 2.54);
+    let out = conv(a);
+    rest.replace(/(\s?(?:×|\/)\s?)(\d+(?:[.,]\d+)?)/g, (mm, sep, num) => { out += sep + conv(num); return mm; });
+    return out;
+  });
+}
+// tradução por fragmentos (o motor gera frases em PT; aqui viram EN/ES) + conversão de unidades no texto
+function tr(str, o) {
+  if (str == null) return '';
+  let s = String(str);
+  if (LANG !== 'pt') {
+    const li = LANG === 'en' ? 0 : 1;
+    s = s.replace(TR_RE, (m, off, all) => {
+      const a = all[off - 1], b = all[off + m.length];
+      if ((LET.test(m[0]) && a && LET.test(a)) || (LET.test(m[m.length - 1]) && b && LET.test(b))) return m;
+      return DICT[m][li];
+    });
+  }
+  if (!(o && o.noUnits) && isIn()) s = cmToInText(s);
+  if (LANG === 'en') s = s.replace(/(\d),(\d)/g, '$1.$2');
+  return s;
+}
+const trN = s => tr(s, { noUnits: true });
+const DEC = () => LANG === 'en' ? '.' : ',';
+// formatação de medidas na unidade escolhida
+const fLen = cm => isIn() ? inFr(cm / 2.54) : fmt(cm) + ' cm';
+const fMM = mm => isIn() ? inFr(mm / 25.4).replace('"', '') : fmt(mm);
+const uMM = () => isIn() ? 'in' : 'mm';
+const uCM = () => isIn() ? 'in' : 'cm';
+const fArea = m2 => isIn() ? fmtF(m2 * 10.7639, 1) + ' ft²' : fmtF(m2, 2) + ' m²';
+const fLin = m => isIn() ? fmtF(m * 3.28084, 1) + ' ft' : fmtF(m, 1) + ' m';
+const SHEET_LBL = () => isIn() ? '108 1/4" × 72 13/16"' : (LANG === 'en' ? '2.75×1.85 m' : '2,75×1,85 m');
+const ESP_IN = { 12: '1/2"', 15: '5/8"', 18: '3/4"', 25: '1"' };
+const STEP_LBL = i => ({ pt: 'Passo ' + i + ' de 5', en: 'Step ' + i + ' of 5', es: 'Paso ' + i + ' de 5' })[LANG];
+const ALL_LBL = () => ({ pt: 'Tudo', en: 'All', es: 'Todo' })[LANG];
+// entrada em polegadas: aceita 47.25 · 47,25 · 47 1/4 · 47-1/4 · 47"
+function parseInch(val) {
+  const s = String(val == null ? '' : val).replace(/["″]/g, '').trim();
+  if (!s) return NaN;
+  let tot = 0, ok = false;
+  s.split(/[\s-]+/).forEach(p => { if (!p) return; if (p.includes('/')) { const [a, b] = p.split('/').map(Number); if (b) { tot += a / b; ok = true; } } else { const n = lerNumero(p, NaN); if (isFinite(n)) { tot += n; ok = true; } } });
+  return ok ? tot : NaN;
+}
+const toInVal = cm => String(Math.round(cm / 2.54 * 16) / 16);
+</script>
+
+
+<script>
 /* ===================== UI · 3D · PDF ===================== */
 const $ = s => document.querySelector(s);
-const fmt = (n, d = 1) => { const s = (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return s.replace(/\.?0+$/, '').replace('.', ','); };
-const fmtF = (n, d) => n.toFixed(d).replace('.', ',');
+const fmt = (n, d = 1) => { const s = (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return s.replace(/\.?0+$/, '').replace('.', DEC()); };
+const fmtF = (n, d) => n.toFixed(d).replace('.', DEC());
 let cur = null, res = null, step = 0, timer = null;
 
 /* ---------- splash ---------- */
@@ -1406,51 +1489,71 @@ let cur = null, res = null, step = 0, timer = null;
 })();
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 3200); }
 
+/* ---------- textos fixos da página ---------- */
+function applyStatic() {
+  document.documentElement.lang = LANG === 'pt' ? 'pt-PT' : LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { if (el.dataset.pt == null) el.dataset.pt = el.innerHTML; el.innerHTML = trN(el.dataset.pt); });
+  $('#langSel').value = LANG;
+  const ub = $('#unitBtn'); ub.textContent = isIn() ? 'in' : 'cm';
+  ub.title = trN(isIn() ? 'Imperial (polegadas)' : 'Métrico (cm / mm)');
+  $('#unitNote').textContent = isIn() ? trN('Os valores em polegadas são convertidos para cm nos cálculos; o DXF sai sempre em mm para a CNC.') : '';
+}
+
 /* ---------- seletor de base ---------- */
-function fillSelect() {
+function fillSelect(keepId) {
   const sel = $('#projeto'); sel.innerHTML = '';
   GROUP_ORDER.forEach(gi => {
-    const og = document.createElement('optgroup'); og.label = GROUPS[gi];
-    PROJ.filter(p => p.grp === gi).forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.nome; og.appendChild(o); });
+    const og = document.createElement('optgroup'); og.label = trN(GROUPS[gi]);
+    PROJ.filter(p => p.grp === gi).forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = trN(p.nome); og.appendChild(o); });
     sel.appendChild(og);
   });
-  sel.value = PROJ[0].id; loadProject(sel.value);
+  sel.value = keepId || PROJ[0].id;
 }
 $('#projeto').addEventListener('change', e => loadProject(e.target.value));
 
-/* ---------- campos dinâmicos por secções ---------- */
-function fieldHTML(def, key) {
-  const F = FIELDS[key], dv = def.d[key], lim = def.lim && def.lim[key];
-  if (F.type === 'num') return `<div data-f="${key}"><label class="lbl" for="f_${key}">${F.label}${F.unit ? ' (' + F.unit + ')' : ''}${lim ? ' · ' + lim[0] + '–' + lim[1] : ''}</label>
-    <input id="f_${key}" data-k="${key}" class="inp" type="text" inputmode="decimal" step="any" autocomplete="off" value="${String(dv).replace('.', ',')}"></div>`;
-  if (F.type === 'sel') return `<div data-f="${key}"><label class="lbl" for="f_${key}">${F.label}</label>
-    <select id="f_${key}" data-k="${key}" class="inp">${optsOf(def, key).map(o => `<option value="${o}" ${o == dv ? 'selected' : ''}>${F.olbl ? F.olbl[o] : o + (F.unit ? ' ' + F.unit : '')}</option>`).join('')}</select></div>`;
+/* ---------- campos dinâmicos por secções (valores internos sempre em cm) ---------- */
+const isLen = F => F.type === 'num' && F.unit === 'cm';
+function fieldHTML(def, key, val) {
+  const F = FIELDS[key], dv = val !== undefined ? val : def.d[key], lim = def.lim && def.lim[key] || (isLen(F) ? [F.min, F.max] : null);
+  if (F.type === 'num') {
+    const unit = isLen(F) ? uCM() : F.unit, shown = isLen(F) && isIn() ? toInVal(dv) : String(Math.round(dv * 10) / 10).replace('.', DEC());
+    const limTxt = lim ? ' · ' + (isLen(F) && isIn() ? Math.round(lim[0] / 2.54) + '–' + Math.round(lim[1] / 2.54) : lim[0] + '–' + lim[1]) : '';
+    return `<div data-f="${key}"><label class="lbl" for="f_${key}">${trN(F.label)}${unit ? ' (' + unit + ')' : ''}${limTxt}</label>
+    <input id="f_${key}" data-k="${key}" class="inp" type="text" inputmode="decimal" step="any" autocomplete="off" value="${shown}"></div>`;
+  }
+  if (F.type === 'sel') return `<div data-f="${key}"><label class="lbl" for="f_${key}">${trN(F.label)}</label>
+    <select id="f_${key}" data-k="${key}" class="inp">${optsOf(def, key).map(o => `<option value="${o}" ${o == dv ? 'selected' : ''}>${F.olbl ? trN(F.olbl[o]) : o + (F.unit ? ' ' + F.unit : '') + (key === 'esp' && isIn() ? ' (' + ESP_IN[o] + ')' : '')}</option>`).join('')}</select></div>`;
   if (F.type === 'seg') {
     const ops = optsOf(def, key), cols = key === 'mat' ? 1 : ops.length;
-    return `<div data-f="${key}" class="col-span-2"><span class="lbl">${F.label}</span><div class="seg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">` +
-      ops.map(o => `<label><input type="radio" name="f_${key}" data-k="${key}" value="${o}" ${o === dv ? 'checked' : ''}><span>${F.lbl[o]}</span></label>`).join('') + `</div></div>`;
+    return `<div data-f="${key}" class="col-span-2"><span class="lbl">${trN(F.label)}</span><div class="seg" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">` +
+      ops.map(o => `<label><input type="radio" name="f_${key}" data-k="${key}" value="${o}" ${o === dv ? 'checked' : ''}><span>${tr(F.lbl[o])}</span></label>`).join('') + `</div></div>`;
   }
   return `<div data-f="${key}" class="col-span-2"><label class="flex items-center gap-3 bg-[#18181B] border border-zinc-700 rounded-xl px-3 py-2.5 cursor-pointer">
-    <input id="f_${key}" data-k="${key}" type="checkbox" class="chk" ${dv ? 'checked' : ''}><span class="text-sm">${F.label}</span></label></div>`;
+    <input id="f_${key}" data-k="${key}" type="checkbox" class="chk" ${dv ? 'checked' : ''}><span class="text-sm">${tr(F.label)}</span></label></div>`;
 }
-function loadProject(id) {
+function loadProject(id, keep) {
   const def = PROJ.find(p => p.id === id); if (!def) return;
-  cur = def; step = 0;
-  $('#desc').textContent = def.desc;
+  const same = cur && cur.id === id;
+  cur = def; if (!same) step = 0;
+  $('#desc').textContent = trN(def.desc);
   const box = $('#campos'); let html = '';
   SECS.forEach(sec => {
     const keys = def.f.filter(k => FIELDS[k].sec === sec); if (!keys.length) return;
-    html += `<div data-sec="${sec}"><p class="sec">${sec}</p><div class="grid grid-cols-2 gap-3 mt-2">${keys.map(k => fieldHTML(def, k)).join('')}</div></div>`;
+    html += `<div data-sec="${sec}"><p class="sec">${trN(sec)}</p><div class="grid grid-cols-2 gap-3 mt-2">${keys.map(k => fieldHTML(def, k, keep ? keep[k] : undefined)).join('')}</div></div>`;
   });
   box.innerHTML = html;
   box.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.type === 'text' ? 'input' : 'change', () => { clearTimeout(timer); timer = setTimeout(() => recalc(false), el.type === 'text' ? 250 : 0); }));
-  recalc(true);
+  recalc(!same);
 }
+// lê os campos e devolve tudo em cm (converte polegadas quando o modo imperial está ativo)
 function readRaw() {
   const raw = {};
   $('#campos').querySelectorAll('[data-k]').forEach(el => {
-    if (el.type === 'radio') { if (el.checked) raw[el.dataset.k] = el.value; }
-    else raw[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.value;
+    const k = el.dataset.k, F = FIELDS[k];
+    if (el.type === 'radio') { if (el.checked) raw[k] = el.value; }
+    else if (el.type === 'checkbox') raw[k] = el.checked;
+    else if (F && isLen(F) && isIn()) { const v = parseInch(el.value); raw[k] = isFinite(v) ? v * 2.54 : cur.d[k]; }
+    else raw[k] = el.value;
   });
   return raw;
 }
@@ -1460,41 +1563,48 @@ function updateVisibility(v) {
   ['elev', 'portico', 'painel'].forEach(k => { const el = $('#f_' + k); if (el) { el.disabled = ilha; el.closest('label').style.opacity = ilha ? .4 : 1; } });
 }
 
+/* ---------- idioma e unidades ---------- */
+function refreshAll() {
+  const keep = cur ? compute(cur, readRaw()).v : null;
+  applyStatic(); fillSelect(cur && cur.id); loadProject(cur ? cur.id : PROJ[0].id, keep);
+}
+$('#langSel').addEventListener('change', e => { const keep = cur ? compute(cur, readRaw()).v : null; LANG = e.target.value; LS.set('cfp_lang', LANG); applyStatic(); fillSelect(cur.id); loadProject(cur.id, keep); });
+$('#unitBtn').addEventListener('click', () => { const keep = cur ? compute(cur, readRaw()).v : null; UNITS = isIn() ? 'metric' : 'in'; LS.set('cfp_units', UNITS); applyStatic(); loadProject(cur.id, keep); toast(trN(isIn() ? 'Imperial (polegadas)' : 'Métrico (cm / mm)')); });
+
 /* ---------- recálculo ---------- */
 function recalc(refit) {
   res = compute(cur, readRaw());
   updateVisibility(res.v);
-  $('#avisos').textContent = res.warn.length ? '⚠ ' + res.warn.join(' · ') : '';
+  $('#avisos').textContent = res.warn.length ? '⚠ ' + res.warn.map(w => tr(w)).join(' · ') : '';
   renderTable(); renderMetal(); renderHw(); if (renderer) render3D(refit); renderStep();
 }
+const tileH = (k, v, sub, cls) => `<div class="bg-[#18181B] rounded-xl p-3"><p class="text-[.65rem] uppercase tracking-wider text-zinc-500">${k}</p><p class="text-lg font-extrabold ${cls || 'text-orange-400'}">${v}</p>${sub ? `<p class="text-[.7rem] text-zinc-500">${sub}</p>` : ''}</div>`;
 function renderTable() {
-  const g = res.groups;
-  $('#tabela').innerHTML = `<thead><tr><th>#</th><th>Peça</th><th class="num">Qtd</th><th class="num">Compr. (mm)</th><th class="num">Larg. (mm)</th><th class="num">Esp.</th><th class="num">Fita (m)</th></tr></thead><tbody>` +
-    g.map(x => `<tr><td class="text-zinc-500">${x.id}</td><td>${x.name}${x.shaped ? ' <span class="pill">contorno CNC</span>' : ''}${x.holes ? ' <span class="pill">' + x.holes + ' furos</span>' : ''}</td><td class="num font-bold">${x.qty}</td><td class="num">${fmt(x.L)}</td><td class="num">${fmt(x.W)}</td><td class="num text-zinc-500">${x.esp}</td><td class="num">${fmtF(x.fita, 2)}</td></tr>`).join('') + '</tbody>';
+  const g = res.groups, u = uMM();
+  $('#tabela').innerHTML = `<thead><tr><th>#</th><th>${trN('Peça')}</th><th class="num">${trN('Qtd')}</th><th class="num">${trN('Compr.')} (${u})</th><th class="num">${trN('Larg.')} (${u})</th><th class="num">${trN('Esp.')}</th><th class="num">${trN('Fita')} (${isIn() ? 'ft' : 'm'})</th></tr></thead><tbody>` +
+    g.map(x => `<tr><td class="text-zinc-500">${x.id}</td><td>${trN(x.name)}${x.shaped ? ' <span class="pill">' + trN('contorno CNC') + '</span>' : ''}${x.holes ? ' <span class="pill">' + x.holes + trN(' furos') + '</span>' : ''}</td><td class="num font-bold">${x.qty}</td><td class="num">${fMM(x.L)}</td><td class="num">${fMM(x.W)}</td><td class="num text-zinc-500">${isIn() ? ESP_IN[x.esp] || x.esp : x.esp}</td><td class="num">${isIn() ? fmtF(x.fita * 3.28084, 1) : fmtF(x.fita, 2)}</td></tr>`).join('') + '</tbody>';
   const s = res.sum, dx = makeDXF(res.flat, { esp: res.v.esp, nome: cur.nome });
-  const tile = (k, v, sub) => `<div class="bg-[#18181B] rounded-xl p-3"><p class="text-[.65rem] uppercase tracking-wider text-zinc-500">${k}</p><p class="text-lg font-extrabold text-orange-400">${v}</p>${sub ? `<p class="text-[.7rem] text-zinc-500">${sub}</p>` : ''}</div>`;
-  $('#resumo').innerHTML = tile('Área líquida', fmtF(s.area, 2) + ' m²') + tile('Área +15% perda', fmtF(s.areaP, 2) + ' m²') +
-    tile('Chapas 2,75×1,85 m', s.chapas, 'por área · ' + dx.sheets + ' no layout DXF') + tile('Fita de borda', fmtF(s.fita, 1) + ' m', 'inclui +10%');
+  $('#resumo').innerHTML = tileH(trN('Área líquida'), fArea(s.area)) + tileH(trN('Área +15% perda'), fArea(s.areaP)) +
+    tileH(trN('Chapas') + ' ' + SHEET_LBL(), s.chapas, trN('por área · ') + dx.sheets + trN(' no layout DXF')) + tileH(trN('Fita de borda'), fLin(s.fita), trN('inclui +10%'));
   res._dxSheets = dx.sheets; res._dxOver = dx.over;
 }
 function renderMetal() {
   const tl = res.tubes, card = $('#cardMetal');
   card.classList.toggle('hidden-f', !tl); if (!tl) return;
-  $('#tabMetal').innerHTML = `<thead><tr><th>#</th><th>Barra</th><th>Perfil</th><th class="num">Qtd</th><th class="num">Compr. (cm)</th><th class="num">Corte</th></tr></thead><tbody>` +
-    tl.groups.map(x => `<tr><td class="text-zinc-500">${x.id}</td><td>${x.name}</td><td><span class="pill pill-m">${x.perfil}</span></td><td class="num font-bold">${x.qty}</td><td class="num">${fmt(x.len)}</td><td class="num">${x.ang}</td></tr>`).join('') + '</tbody>';
-  const tile = (k, v, sub) => `<div class="bg-[#18181B] rounded-xl p-3"><p class="text-[.65rem] uppercase tracking-wider text-zinc-500">${k}</p><p class="text-lg font-extrabold text-slate-200">${v}</p>${sub ? `<p class="text-[.7rem] text-zinc-500">${sub}</p>` : ''}</div>`;
-  $('#resumoMetal').innerHTML = tile('Total de tubo', fmtF(tl.total, 2) + ' m', tl.pieces + ' cortes') + tile('Barras de 6 m a comprar', tl.bars, 'aproveitamento com 3 mm de serra') + tile('Perfil', tl.perfil, 'Metalon (tubo quadrado/retangular)');
+  $('#tabMetal').innerHTML = `<thead><tr><th>#</th><th>${trN('Barra')}</th><th>${trN('Perfil')}</th><th class="num">${trN('Qtd')}</th><th class="num">${trN('Compr.')} (${uCM()})</th><th class="num">${trN('Corte')}</th></tr></thead><tbody>` +
+    tl.groups.map(x => `<tr><td class="text-zinc-500">${x.id}</td><td>${trN(x.name)}</td><td><span class="pill pill-m">${x.perfil}</span></td><td class="num font-bold">${x.qty}</td><td class="num">${isIn() ? inFr(x.len / 2.54) : fmt(x.len)}</td><td class="num">${trN(x.ang)}</td></tr>`).join('') + '</tbody>';
+  $('#resumoMetal').innerHTML = tileH(trN('Total de tubo'), fLin(tl.total), tl.pieces + trN(' cortes'), 'text-slate-200') + tileH(trN('Barras de 6 m a comprar'), tl.bars, trN('aproveitamento com 3 mm de serra'), 'text-slate-200') + tileH(trN('Perfil'), tl.perfil, trN('Metalon (tubo quadrado/retangular)'), 'text-slate-200');
 }
 function allNotes() {
   const n = res.notes.slice();
   n.push('Medidas de corte da madeira já descontam a espessura da chapa (' + res.v.esp + ' mm)' + (res.metal ? ' e a largura dos tubos de Metalon (painéis encaixados).' : '.') + ' Peças recortadas: medida = retângulo envolvente.');
   if (res.metal) n.push('Metalon: quadro superior com cantos a 45° (comprimento externo); pés e travessas a 90°. Tampo apoiado sobre o quadro (medida cheia). Diagonais medidas pela linha de centro.');
   if (res._dxOver) n.push('⚠ ' + res._dxOver + ' peça(s) maior(es) que a chapa padrão — precisa de emenda ou chapa maior.');
-  return n;
+  return n.map(x => tr(x));
 }
 function renderHw() {
-  $('#ferragens').innerHTML = `<thead><tr><th>Item</th><th class="num">Qtd</th><th>Obs.</th></tr></thead><tbody>` +
-    res.sum.hw.map(h => `<tr><td>${h.item}</td><td class="num font-bold">${h.qty}</td><td class="text-zinc-400 text-xs">${h.obs}</td></tr>`).join('') + '</tbody>';
+  $('#ferragens').innerHTML = `<thead><tr><th>${trN('Item')}</th><th class="num">${trN('Qtd')}</th><th>${trN('Obs.')}</th></tr></thead><tbody>` +
+    res.sum.hw.map(h => `<tr><td>${tr(h.item)}</td><td class="num font-bold">${h.qty}</td><td class="text-zinc-400 text-xs">${tr(h.obs)}</td></tr>`).join('') + '</tbody>';
   $('#notas').innerHTML = allNotes().map(n => `<li>${n}</li>`).join('');
 }
 
@@ -1609,12 +1719,12 @@ function dimGroup(bb) {
   // direção "para a esquerda do ecrã" na vista padrão (câmara frente-direita): (-1.55, 0, 1.05)
   const left = V(-1.55, 0, 1.05).normalize();
   // largura: frente, ao nível do chão; etiqueta abaixo da linha
-  dim(V(n.x, n.y, x.z + off), V(x.x, n.y, x.z + off), V(n.x, n.y, x.z), V(x.x, n.y, x.z), V(tk, tk, tk), fmt(size.x) + ' cm', V(0, -s * 0.75, s * 0.4));
+  dim(V(n.x, n.y, x.z + off), V(x.x, n.y, x.z + off), V(n.x, n.y, x.z), V(x.x, n.y, x.z), V(tk, tk, tk), fLen(size.x), V(0, -s * 0.75, s * 0.4));
   // altura: fora da aresta lateral esquerda-frente, afastada na diagonal; etiqueta ainda mais para fora
   const hb = V(n.x, n.y, x.z).add(left.clone().multiplyScalar(off * 1.6)), ht = hb.clone().setY(x.y);
-  dim(hb, ht, V(n.x, n.y, x.z), V(n.x, x.y, x.z), V(tk, -tk, tk), fmt(size.y) + ' cm', left.clone().multiplyScalar(s * 1.75));
+  dim(hb, ht, V(n.x, n.y, x.z), V(n.x, x.y, x.z), V(tk, -tk, tk), fLen(size.y), left.clone().multiplyScalar(s * 1.75));
   // profundidade: lado direito, ao nível do chão; etiqueta abaixo e para fora
-  dim(V(x.x + off, n.y, n.z), V(x.x + off, n.y, x.z), V(x.x, n.y, n.z), V(x.x, n.y, x.z), V(tk, tk, -tk), fmt(size.z) + ' cm', V(s * 0.5, -s * 0.75, 0));
+  dim(V(x.x + off, n.y, n.z), V(x.x + off, n.y, x.z), V(x.x, n.y, n.z), V(x.x, n.y, x.z), V(tk, tk, -tk), fLen(size.z), V(s * 0.5, -s * 0.75, 0));
   return g;
 }
 function disposeObj(o) { o.traverse(c => { if (c.geometry) c.geometry.dispose(); if (c.material && ![edgeMat, edgeMatT, holeMat].includes(c.material)) { if (c.material.map) c.material.map.dispose(); c.material.dispose(); } }); }
@@ -1638,20 +1748,20 @@ function render3D(refit) {
 $('#btnReset').addEventListener('click', () => { if (renderer) fitCamera(camera, controls, fullBox()); });
 
 /* ---------- passos ---------- */
-function partsOfStep(n) { return res.stepInfo[n - 1].parts.join(' · '); }
+function partsOfStep(n) { return res.stepInfo[n - 1].parts.map(x => tr(x)).join(' · '); }
 function renderStep() {
-  $('#stDots').innerHTML = `<button class="stepdot ${step === 0 ? 'on' : ''}" data-s="0" title="Vista completa" style="width:auto;padding:0 .7rem">Tudo</button>` +
+  $('#stDots').innerHTML = `<button class="stepdot ${step === 0 ? 'on' : ''}" data-s="0" title="Vista completa" style="width:auto;padding:0 .7rem">${ALL_LBL()}</button>` +
     [1, 2, 3, 4, 5].map(i => `<button class="stepdot ${step === i ? 'on' : step > i ? 'done' : ''}" data-s="${i}">${i}</button>`).join('');
   $('#stDots').querySelectorAll('button').forEach(b => b.onclick = () => { step = +b.dataset.s; if (renderer) render3D(false); renderStep(); });
   if (step === 0) {
-    $('#stTitle').textContent = 'Vista completa — ' + cur.nome;
-    $('#stText').textContent = 'Use ◀ ▶ para ver a montagem peça por peça (Passo 1 a 5). Arraste para girar, pinça/scroll para zoom.';
-    $('#stParts').textContent = res.flat.length + ' peças de madeira' + (res.tubes ? ' + ' + res.tubes.pieces + ' cortes de Metalon' : '');
+    $('#stTitle').textContent = trN('Vista completa — ') + trN(cur.nome);
+    $('#stText').textContent = trN('Use ◀ ▶ para ver a montagem peça por peça (Passo 1 a 5). Arraste para girar, pinça/scroll para zoom.');
+    $('#stParts').textContent = res.flat.length + trN(' peças de madeira') + (res.tubes ? ' + ' + res.tubes.pieces + trN(' cortes de Metalon') : '');
   } else {
-    $('#stTitle').textContent = 'Passo ' + step + ' de 5 — ' + res.titles[step - 1];
-    $('#stText').textContent = res.steps[step - 1];
+    $('#stTitle').textContent = STEP_LBL(step) + ' — ' + tr(res.titles[step - 1]);
+    $('#stText').textContent = tr(res.steps[step - 1]);
     const ps = partsOfStep(step);
-    $('#stParts').textContent = ps ? 'Peças deste passo (destacadas): ' + ps : (res.full[step - 1] ? 'Sem peças novas — móvel completo destacado para a revisão final.' : 'Sem peças novas nesta etapa — conferência de esquadro e aperto.');
+    $('#stParts').textContent = ps ? trN('Peças deste passo (destacadas): ') + ps : trN(res.full[step - 1] ? 'Sem peças novas — móvel completo destacado para a revisão final.' : 'Sem peças novas nesta etapa — conferência de esquadro e aperto.');
   }
 }
 $('#stPrev').onclick = () => { step = step <= 0 ? 5 : step - 1; if (renderer) render3D(false); renderStep(); };
@@ -1673,9 +1783,9 @@ function capture(st, W, H) {
 
 /* ---------- PDF ---------- */
 $('#btnPdf').addEventListener('click', async () => {
-  if (!window.jspdf) { toast('jsPDF não carregou — verifique a ligação à internet.'); return; }
-  if (!renderer) { toast('O 3D não carregou — sem imagens para o manual.'); return; }
-  toast('A gerar o manual PDF…'); await new Promise(r => setTimeout(r, 50));
+  if (!window.jspdf) { toast(trN('jsPDF não carregou — verifique a ligação à internet.')); return; }
+  if (!renderer) { toast(trN('O 3D não carregou — sem imagens para o manual.')); return; }
+  toast(trN('A gerar o manual PDF…')); await new Promise(r => setTimeout(r, 50));
   try {
     const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const S = x => String(x).replace(/→/g, '>').replace(/≤/g, '<=').replace(/≈/g, '~').replace(/−/g, '-').replace(/⚠/g, '!').replace(/[^\x00-\xFF—–’“”…•€]/g, '');
@@ -1688,19 +1798,21 @@ $('#btnPdf').addEventListener('click', async () => {
       for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(7.5); doc.setTextColor(150); doc.text('CorteFácil PRO · by Vanthrabit', M, PH - 6); doc.text(i + ' / ' + n, PW - M, PH - 6, { align: 'right' }); }
     };
     const v = res.v;
-    const dims = 'L ' + fmt(v.L) + ' × A ' + fmt(v.A) + (cur.f.includes('P') ? ' × P ' + fmt(v.P) : '') + ' cm · chapa ' + v.esp + ' mm' + (res.metal ? ' · Metalon ' + res.tubes.perfil : '');
+    const DL = { pt: ['L', 'A', 'P', 'chapa'], en: ['W', 'H', 'D', 'sheet'], es: ['An', 'Al', 'P', 'tablero'] }[LANG];
+    const dims = DL[0] + ' ' + fLen(v.L) + ' × ' + DL[1] + ' ' + fLen(v.A) + (cur.f.includes('P') ? ' × ' + DL[2] + ' ' + fLen(v.P) : '') + ' · ' + DL[3] + ' ' + v.esp + ' mm' + (isIn() ? ' (' + ESP_IN[v.esp] + ')' : '') + (res.metal ? ' · ' + trN('Metalon') + ' ' + res.tubes.perfil : '');
     const header = sub => {
       doc.setFillColor(9, 9, 11); doc.rect(0, 0, PW, 22, 'F');
       doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('CORTEFÁCIL', M, 11);
       doc.setTextColor(...OR); doc.text('PRO', M + doc.getTextWidth('CORTEFÁCIL '), 11);
-      doc.setTextColor(170); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text('Monte o seu Móvel · Madeira + Metalon · 3D & CNC', M, 16.5);
-      doc.setTextColor(255); doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(cur.nome, PW - M, 11, { align: 'right' });
+      doc.setTextColor(170); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(trN('Monte o seu Móvel · Madeira + Metalon · 3D & CNC'), M, 16.5);
+      doc.setTextColor(255); doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(trN(cur.nome), PW - M, 11, { align: 'right' });
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(170); doc.text(sub || dims, PW - M, 16.5, { align: 'right' });
       doc.setTextColor(20); return 30;
     };
     let y = header();
     // Ferramentas necessárias
     const tools = ['Aparafusadora (bits PH2)', 'Broca 3 mm (pré-furo)', 'Esquadro metálico', 'Fita métrica', 'Lápis de carpinteiro', 'Grampos / sargentos'];
+    const toolsT = () => tools.map(trN);
     if (res.parts.some(p => /^Porta de abrir|^Porta \(/.test(p.name))) tools.push('Broca de caneco Ø35 mm (se não usar CNC)');
     if (res.parts.some(p => p.front || p.int)) tools.push('Nível de bolha (trilhos)');
     if (res.metal) tools.push('Serra de esquadria p/ metal ou rebarbadora', 'Máquina de solda (MIG ou elétrodo)', 'Esquadro magnético de soldar');
@@ -1708,9 +1820,9 @@ $('#btnPdf').addEventListener('click', async () => {
     if (!res.cnc && res.flat.some(f => f.holes.some(h => h.d === 60))) tools.push('Serra copo Ø60 mm (passa-cabos)');
     { const rows = Math.ceil(tools.length / 2), bh = 9 + rows * 4.4;
       doc.setFillColor(255, 247, 237); doc.setDrawColor(...OR); doc.setLineWidth(0.5); doc.roundedRect(M, y - 3, PW - 2 * M, bh, 2, 2, 'FD');
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...OR); doc.text('FERRAMENTAS NECESSÁRIAS', M + 4, y + 2.5);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...OR); doc.text(trN('FERRAMENTAS NECESSÁRIAS'), M + 4, y + 2.5);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(30);
-      tools.forEach((tl, i) => doc.text('•  ' + tl, M + 4 + (i % 2) * 92, y + 8 + Math.floor(i / 2) * 4.4));
+      toolsT().forEach((tl, i) => doc.text('•  ' + tl, M + 4 + (i % 2) * 92, y + 8 + Math.floor(i / 2) * 4.4));
       y += bh + 5; doc.setTextColor(20); }
     const need = h => { if (y + h > LIM) { doc.addPage(); y = header(); return true; } return false; };
     // tabela genérica: cols = [{h, w, al}] ; rows = arrays de strings
@@ -1749,21 +1861,21 @@ $('#btnPdf').addEventListener('click', async () => {
       y += 20;
     };
     // 1) Madeira
-    table('Plano de Corte — Madeira', OR,
-      [{ h: '#', w: 9 }, { h: 'Peça', w: 89 }, { h: 'Qtd', w: 12, al: 'r' }, { h: 'Compr. mm', w: 22, al: 'r' }, { h: 'Larg. mm', w: 22, al: 'r' }, { h: 'Esp.', w: 12, al: 'r' }, { h: 'Fita m', w: 20, al: 'r' }],
-      res.groups.map(g => [g.id, g.name + (g.shaped ? ' (contorno CNC)' : '') + (g.holes ? ' · ' + g.holes + ' furos' : ''), g.qty, fmt(g.L), fmt(g.W), g.esp, fmtF(g.fita, 2)]), 2);
+    table(trN('Plano de Corte — Madeira'), OR,
+      [{ h: '#', w: 9 }, { h: trN('Peça'), w: 89 }, { h: trN('Qtd'), w: 12, al: 'r' }, { h: trN('Compr.') + ' ' + uMM(), w: 22, al: 'r' }, { h: trN('Larg.') + ' ' + uMM(), w: 22, al: 'r' }, { h: trN('Esp.'), w: 12, al: 'r' }, { h: trN('Fita') + ' ' + (isIn() ? 'ft' : 'm'), w: 20, al: 'r' }],
+      res.groups.map(g => [g.id, trN(g.name) + (g.shaped ? trN(' (contorno CNC)') : '') + (g.holes ? ' · ' + g.holes + trN(' furos') : ''), g.qty, fMM(g.L), fMM(g.W), isIn() ? ESP_IN[g.esp] || g.esp : g.esp, isIn() ? fmtF(g.fita * 3.28084, 1) : fmtF(g.fita, 2)]), 2);
     const s = res.sum;
-    tiles([['Área líquida', fmtF(s.area, 2) + ' m²'], ['Área +15% perda', fmtF(s.areaP, 2) + ' m²'], ['Chapas 2,75×1,85', s.chapas + ' (DXF: ' + res._dxSheets + ')'], ['Fita de borda', fmtF(s.fita, 1) + ' m']], OR);
+    tiles([[trN('Área líquida'), fArea(s.area)], [trN('Área +15% perda'), fArea(s.areaP)], [trN('Chapas') + ' ' + SHEET_LBL(), s.chapas + ' (DXF: ' + res._dxSheets + ')'], [trN('Fita de borda'), fLin(s.fita)]], OR);
     // 2) Metalon
     if (res.tubes) {
       const tl = res.tubes;
-      table('Lista de Corte — Serralharia (Metalon)', SL,
-        [{ h: '#', w: 9 }, { h: 'Barra', w: 85 }, { h: 'Perfil', w: 26 }, { h: 'Qtd', w: 14, al: 'r' }, { h: 'Compr. cm', w: 22, al: 'r' }, { h: 'Corte', w: 30, al: 'r' }],
-        tl.groups.map(g => [g.id, g.name, g.perfil, g.qty, fmt(g.len), g.ang]), 3);
-      tiles([['Total de tubo', fmtF(tl.total, 2) + ' m (' + tl.pieces + ' cortes)'], ['Barras de 6 m a comprar', String(tl.bars)], ['Perfil', 'Metalon ' + tl.perfil]], SL);
+      table(trN('Lista de Corte — Serralharia (Metalon)'), SL,
+        [{ h: '#', w: 9 }, { h: trN('Barra'), w: 85 }, { h: trN('Perfil'), w: 26 }, { h: trN('Qtd'), w: 14, al: 'r' }, { h: trN('Compr.') + ' ' + uCM(), w: 22, al: 'r' }, { h: trN('Corte'), w: 30, al: 'r' }],
+        tl.groups.map(g => [g.id, trN(g.name), g.perfil, g.qty, isIn() ? inFr(g.len / 2.54) : fmt(g.len), trN(g.ang)]), 3);
+      tiles([[trN('Total de tubo'), fLin(tl.total) + ' (' + tl.pieces + trN(' cortes') + ')'], [trN('Barras de 6 m a comprar'), String(tl.bars)], [trN('Perfil'), trN('Metalon') + ' ' + tl.perfil]], SL);
     }
     // 3) Ferragens
-    table('Lista de Ferragens', OR, [{ h: 'Qtd', w: 14, al: 'r' }, { h: 'Item', w: 104 }, { h: 'Obs.', w: 68 }], s.hw.map(h => [h.qty, h.item, h.obs || '']), 0);
+    table(trN('Lista de Ferragens'), OR, [{ h: trN('Qtd'), w: 14, al: 'r' }, { h: trN('Item'), w: 104 }, { h: trN('Obs.'), w: 68 }], s.hw.map(h => [h.qty, tr(h.item), tr(h.obs || '')]), 0);
     // notas
     doc.setFontSize(7.5); doc.setTextColor(100);
     allNotes().forEach(n => { const l = doc.splitTextToSize('• ' + n.replace('⚠', '!'), PW - 2 * M); if (need(l.length * 3.4 + 1)) { doc.setFontSize(7.5); doc.setTextColor(100); } doc.text(l, M, y); y += l.length * 3.4 + 1; });
@@ -1774,7 +1886,7 @@ $('#btnPdf').addEventListener('click', async () => {
         doc.setFontSize(fs); const lh = fs * 0.42;
         const lines = []; items.forEach(it => _split(S((bullet ? '• ' : '') + it), w).forEach(l => lines.push(l)));
         if (lines.length * lh <= maxH) return { lines, fs, lh };
-        if (fs - 0.4 < 5.6) { const n = Math.max(1, Math.floor(maxH / lh) - 1); return { lines: lines.slice(0, n).concat(['… (+ ver plano de corte na página 1)']), fs, lh }; }
+        if (fs - 0.4 < 5.6) { const n = Math.max(1, Math.floor(maxH / lh) - 1); return { lines: lines.slice(0, n).concat([trN('… (+ ver plano de corte na página 1)')]), fs, lh }; }
       }
     };
     const panel = (x, y0, w, h, title, items, bullet) => {
@@ -1786,47 +1898,47 @@ $('#btnPdf').addEventListener('click', async () => {
       doc.setFontSize(r.fs); doc.text(r.lines, x + 3, y0 + 10.5, { lineHeightFactor: 1.18 });
     };
     for (let i = 1; i <= 5; i++) {
-      doc.addPage(); y = header('Manual de montagem · ' + dims);
+      doc.addPage(); y = header(trN('Manual de montagem · ') + dims);
       const si = res.stepInfo[i - 1];
       doc.setFillColor(...OR); doc.circle(M + 6, y + 1, 6, 'F');
       doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(255); doc.text(String(i), M + 6, y + 3.4, { align: 'center' });
-      doc.setTextColor(20); doc.setFontSize(13); doc.text('Passo ' + i + ' de 5 — ' + res.titles[i - 1], M + 15, y + 0.5);
+      doc.setTextColor(20); doc.setFontSize(13); doc.text(STEP_LBL(i) + ' — ' + tr(res.titles[i - 1]), M + 15, y + 0.5);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5);
-      const tl = doc.splitTextToSize(res.steps[i - 1], PW - 2 * M - 15); doc.text(tl.slice(0, 2), M + 15, y + 5.5); y += 10 + Math.min(2, tl.length) * 4;
+      const tl = doc.splitTextToSize(tr(res.steps[i - 1]), PW - 2 * M - 15); doc.text(tl.slice(0, 2), M + 15, y + 5.5); y += 10 + Math.min(2, tl.length) * 4;
       const img = capture(i, 1600, 1000), iw = PW - 2 * M, ih = iw * 1000 / 1600;
       doc.setDrawColor(220); doc.setLineWidth(0.3); doc.rect(M, y, iw, ih); doc.addImage(img, 'JPEG', M, y, iw, ih);
       // legenda de cores
-      doc.setFontSize(7); doc.setFillColor(249, 115, 22); doc.rect(M + 2, y + ih - 6, 3, 3, 'F'); doc.setTextColor(60); doc.text(res.full[i - 1] ? 'Móvel completo (revisão)' : 'Peças novas deste passo', M + 6.5, y + ih - 3.6);
-      doc.setFillColor(203, 213, 225); doc.rect(M + 42, y + ih - 6, 3, 3, 'F'); doc.text('Já montadas', M + 46.5, y + ih - 3.6); doc.setTextColor(20);
+      doc.setFontSize(7); doc.setFillColor(249, 115, 22); doc.rect(M + 2, y + ih - 6, 3, 3, 'F'); doc.setTextColor(60); doc.text(trN(res.full[i - 1] ? 'Móvel completo (revisão)' : 'Peças novas deste passo'), M + 6.5, y + ih - 3.6);
+      doc.setFillColor(203, 213, 225); doc.rect(M + 53.5, y + ih - 6, 3, 3, 'F'); doc.text(trN('Já montadas'), M + 58, y + ih - 3.6); doc.setTextColor(20);
       y += ih + 4;
       const boxH = PH - 14 - y, cw = (PW - 2 * M - 4) / 2;
-      panel(M, y, cw, boxH, 'PEÇAS DESTE PASSO', si.parts.length ? si.parts : [res.full[i - 1] ? 'Sem peças novas — revisão do móvel completo (destacado a laranja).' : 'Sem peças novas nesta etapa.'], false);
-      const hwItems = si.hw.map(h => h.qty + '× ' + h.item);
+      panel(M, y, cw, boxH, trN('PEÇAS DESTE PASSO'), si.parts.length ? si.parts.map(x => tr(x)) : [trN(res.full[i - 1] ? 'Sem peças novas — revisão do móvel completo (destacado a laranja).' : 'Sem peças novas nesta etapa.')], false);
+      const hwItems = si.hw.map(h => h.qty + '× ' + tr(h.item));
       const hwH = Math.min(boxH * 0.42, 14 + Math.max(1, hwItems.length) * 4.2);
-      panel(M + cw + 4, y, cw, boxH - hwH - 3, 'COMO MONTAR (GUIA PARA INICIANTES)', si.tips, true);
-      panel(M + cw + 4, y + boxH - hwH, cw, hwH, 'PARAFUSOS & FERRAGENS DESTE PASSO', hwItems.length ? hwItems : ['Nenhum parafuso neste passo.'], false);
+      panel(M + cw + 4, y, cw, boxH - hwH - 3, trN('COMO MONTAR (GUIA PARA INICIANTES)'), si.tips.map(x => tr(x)), true);
+      panel(M + cw + 4, y + boxH - hwH, cw, hwH, trN('PARAFUSOS & FERRAGENS DESTE PASSO'), hwItems.length ? hwItems : [trN('Nenhum parafuso neste passo.')], false);
     }
     footer();
-    doc.save('CorteFacilPRO_' + cur.id + '_manual.pdf');
-    toast('Manual PDF gerado ✔');
-  } catch (e) { console.error(e); toast('Erro ao gerar PDF: ' + e.message); }
+    doc.save('CorteFacilPRO_' + cur.id + '_' + LANG + '_manual.pdf');
+    toast(trN('Manual PDF gerado ✔'));
+  } catch (e) { console.error(e); toast(trN('Erro ao gerar PDF: ') + e.message); }
 });
 
 /* ---------- DXF ---------- */
 $('#btnDxf').addEventListener('click', () => {
   if (!res) return;
-  const dx = makeDXF(res.flat, { esp: res.v.esp, nome: cur.nome });
+  const dx = makeDXF(res.flat.map(f => Object.assign({}, f, { name: trN(f.name) })), { esp: res.v.esp, nome: trN(cur.nome) });
   const blob = new Blob([dx.text], { type: 'application/dxf' }), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = 'CorteFacilPRO_' + cur.id + '_' + res.v.esp + 'mm.dxf';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast('DXF exportado: ' + res.flat.length + ' peças em ' + dx.sheets + ' chapa(s)' + (dx.over ? ' · ⚠ ' + dx.over + ' maior(es) que a chapa' : ''));
+  toast(trN('DXF exportado: ') + res.flat.length + trN(' peças em ') + dx.sheets + trN(' chapa(s)') + ' · mm (CNC)' + (dx.over ? ' · ⚠ ' + dx.over + trN(' maior(es) que a chapa') : ''));
 });
 
 /* ---------- arranque ---------- */
 window.addEventListener('DOMContentLoaded', () => {
-  if (!window.THREE) { document.getElementById('viewer').innerHTML = '<p style="color:#111;padding:1rem">Não foi possível carregar o Three.js (sem internet?).</p>'; }
+  if (!window.THREE) { document.getElementById('viewer').innerHTML = '<p data-i18n style="color:#111;padding:1rem">Não foi possível carregar o Three.js (sem internet?).</p>'; }
   else initThree();
-  fillSelect();
+  applyStatic(); fillSelect(); loadProject(PROJ[0].id);
 });
 </script>
 </body>
